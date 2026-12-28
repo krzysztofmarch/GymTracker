@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101318"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gym Tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gym Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{max-width:680px;margin:auto;padding:18px 16px 36px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}.brand{font-weight:900;letter-spacing:1.6px;font-size:18px}.brand span{color:var(--green)}.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted);margin:0 0 10px}
+.hero{background:linear-gradient(135deg,#202a35,#151b23);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:22px}.hero p{margin:7px 0 0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:34px;font-weight:900;color:var(--green)}.workout small{display:block;color:var(--muted);margin-top:5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.exercise{font-weight:750;line-height:1.3;margin-bottom:13px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--txt);outline:none}.field input:focus{border-color:var(--green)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--green2);color:var(--green);padding:6px 9px;border-radius:20px;font-weight:800}
+.primary{width:100%;background:var(--green);color:#12170c;font-weight:900;border-radius:14px;padding:16px;margin-top:12px}.secondary{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.danger{color:var(--red)}.back{margin-bottom:18px}.section{margin:22px 0}.historyitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0}.historyitem strong{display:block;margin-bottom:5px}.nav{display:flex;gap:8px;margin:16px 0 20px;flex-wrap:wrap}.nav button{background:var(--panel);border:1px solid var(--line);padding:10px 13px;border-radius:12px;color:var(--muted)}.nav button.active{border-color:var(--green);color:var(--green)}
+.timer{font-size:48px;font-weight:900;text-align:center;padding:18px 0;font-variant-numeric:tabular-nums}.timercontrols{display:flex;gap:8px}.timercontrols button{flex:1}
+.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}.hidden{display:none!important}.weightbox{display:flex;gap:10px;align-items:end}.weightbox .field{flex:1}
+@media(min-width:560px){.app{padding:26px 24px}.grid{gap:16px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div class="brand">GYM <span>TRACKER</span></div><button class="iconbtn" id="settingsBtn" aria-label="Ustawienia">⚙</button></header>
+<div id="view"></div>
+</main>
+<script>
+const PLANS = {"A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"], "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"], "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"], "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]};
+const KEY='gymTrackerData_v1';
+let db=load(), current=null, draft={}, timerInterval=null, timerLeft=90;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]}}catch(e){return {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(d){return new Date(d).toLocaleDateString('pl-PL',{day:'2-digit',month:'long',year:'numeric'})}
+function latest(code){return db.sessions[code]?.[0]||null}
+function home(){
+ current=null; stopTimer();
+ const count=Object.values(db.sessions).reduce((a,b)=>a+b.length,0);
+ document.getElementById('view').innerHTML=`
+ <section class="hero"><div class="eyebrow">TWÓJ PLAN TRENINGOWY</div><h1>Gotowy na trening?</h1><p>Wybierz plan i zapisuj wyniki bezpośrednio na telefonie.</p></section>
+ <div class="row section"><h2>Wybierz trening</h2><span class="tag">${count} zapisanych</span></div>
+ <div class="grid">${['A','B','C','D'].map(k=>`<button class="workout" onclick="start('${k}')"><div class="letter">${k}</div><b>Trening ${k}</b><small>${PLANS[k].length} ćwiczeń</small><small>${latest(k)?'Ostatnio: '+fmt(latest(k).date):'Jeszcze bez zapisów'}</small></button>`).join('')}</div>
+ <div class="section"><h2>Twoje narzędzia</h2><div class="grid">
+ <button class="workout" onclick="historyView()"><div class="letter">↗</div><b>Historia</b><small>Wyniki i progres</small></button>
+ <button class="workout" onclick="timerView()"><div class="letter">◷</div><b>Stoper przerw</b><small>Odliczanie odpoczynku</small></button>
+ <button class="workout" onclick="weightView()"><div class="letter">⚖</div><b>Waga ciała</b><small>Pomiary w czasie</small></button>
+ <button class="workout" onclick="backupView()"><div class="letter">⇧</div><b>Kopia danych</b><small>Eksport i import</small></button>
+ </div></div>
+ <p class="notice">Dane są przechowywane lokalnie w tej przeglądarce na tym iPhonie. Regularnie eksportuj kopię zapasową.</p>`;
+}
+function start(code){
+ current=code;const prev=latest(code);draft={};
+ PLANS[code].forEach((name,i)=>{const p=prev?.items?.[i]||{};draft[i]={weight:p.weight??'',reps:p.reps??''}});
+ renderWorkout();
+}
+function renderWorkout(){
+ const code=current, prev=latest(code);
+ document.getElementById('view').innerHTML=`
+ <button class="secondary back" onclick="home()">← Wróć</button>
+ <div class="eyebrow">PLAN TRENINGOWY</div><div class="row"><h1>Trening ${code}</h1><span class="tag">${PLANS[code].length} ćwiczeń</span></div>
+ <p class="muted">${prev?'Poprzedni zapis: '+fmt(prev.date):'To będzie Twój pierwszy zapis tego treningu.'}</p>
+ ${PLANS[code].map((name,i)=>{const plank=name.toLowerCase().includes('plank');const old=prev?.items?.[i];return `<article class="card"><div class="row"><div class="exercise">${i+1}. ${esc(name)}</div>${plank?'<span class="tag">CZAS</span>':''}</div>
+ <div class="fields">
+ <div class="field"><label>${plank?'Czas (sekundy)':'Ciężar (kg)'}</label><input inputmode="decimal" type="number" min="0" step="any" placeholder="${plank?'np. 60':'np. 40'}" value="${esc(draft[i].weight)}" oninput="draft[${i}].weight=this.value"></div>
+ <div class="field"><label>${plank?'—':'Powtórzenia'}</label><input ${plank?'disabled':''} inputmode="numeric" type="number" min="0" step="1" placeholder="${plank?'Nie dotyczy':'np. 12'}" value="${esc(draft[i].reps)}" oninput="draft[${i}].reps=this.value"></div>
+ </div>${old?`<p class="notice">Poprzednio: ${plank?(old.weight?old.weight+' sek.':'—'):(old.weight||'—')+' kg × '+(old.reps||'—')}</p>`:''}</article>`}).join('')}
+ <div class="card"><div class="eyebrow">WAGA CIAŁA</div><div class="field"><label>Waga (kg) – opcjonalnie</label><input id="sessionWeight" type="number" inputmode="decimal" step="0.1" placeholder="np. 82.5"></div></div>
+ <button class="primary" onclick="saveSession()">ZAPISZ TRENING</button>
+ <p class="notice">Pola możesz zostawić puste, jeśli danego ćwiczenia nie wykonałeś.</p>`;
+}
+function saveSession(){
+ const items=PLANS[current].map((name,i)=>({name,weight:draft[i].weight===''?'':Number(draft[i].weight),reps:draft[i].reps===''?'':Number(draft[i].reps)}));
+ const date=new Date().toISOString(), bw=document.getElementById('sessionWeight')?.value;
+ db.sessions[current].unshift({id:Date.now(),date,items,bodyweight:bw?Number(bw):null});
+ if(bw)db.bodyweight.unshift({date,weight:Number(bw)});
+ persist();alert('Trening zapisany!');home();
+}
+function historyView(){
+ current=null;stopTimer();let all=[];
+ ['A','B','C','D'].forEach(k=>db.sessions[k].forEach(s=>all.push({...s,code:k})));
+ all.sort((a,b)=>new Date(b.date)-new Date(a.date));
+ document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Historia</h1><p class="muted">Zapisane treningi, od najnowszego.</p>
+ ${all.length?all.map(s=>`<div class="historyitem"><div class="row"><strong>Trening ${s.code}</strong><span class="tag">${fmt(s.date)}</span></div>${s.items.map(it=>`<div class="notice">${esc(it.name)}: ${it.name.toLowerCase().includes('plank')?(it.weight||'—')+' sek.':(it.weight||'—')+' kg × '+(it.reps||'—')}</div>`).join('')}${s.bodyweight?`<p class="notice">Waga ciała: ${s.bodyweight} kg</p>`:''}<button class="secondary danger" onclick="deleteSession('${s.code}',${s.id})">Usuń zapis</button></div>`).join(''):'<div class="card muted">Nie masz jeszcze zapisanych treningów.</div>'}`;
+}
+function deleteSession(code,id){if(confirm('Usunąć ten trening?')){db.sessions[code]=db.sessions[code].filter(x=>x.id!==id);persist();historyView()}}
+function weightView(){
+ current=null;stopTimer();const list=db.bodyweight;
+ document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Waga ciała</h1><div class="card"><div class="field"><label>Nowy pomiar (kg)</label><input id="bwInput" type="number" step="0.1" inputmode="decimal" placeholder="np. 82.5"></div><button class="primary" onclick="addWeight()">ZAPISZ POMIAR</button></div><h2>Historia pomiarów</h2>${list.length?list.map(x=>`<div class="historyitem row"><div><b>${x.weight} kg</b><div class="notice">${fmt(x.date)}</div></div></div>`).join(''):'<p class="muted">Brak pomiarów.</p>'}`;
+}
+function addWeight(){const v=Number(document.getElementById('bwInput').value);if(!v)return alert('Wpisz wagę.');db.bodyweight.unshift({date:new Date().toISOString(),weight:v});persist();weightView()}
+function timerView(){current=null;document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Stoper przerw</h1><div class="card"><div class="eyebrow" style="text-align:center">POZOSTAŁY CZAS</div><div class="timer" id="clock">${clock(timerLeft)}</div><div class="timercontrols"><button class="secondary" onclick="setTimer(60)">60 s</button><button class="secondary" onclick="setTimer(90)">90 s</button><button class="secondary" onclick="setTimer(120)">120 s</button></div><div class="timercontrols" style="margin-top:10px"><button class="primary" onclick="toggleTimer()" id="timerToggle">START</button><button class="secondary" onclick="resetTimer()">RESET</button></div></div>`}
+function clock(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function setTimer(n){timerLeft=n;updateClock()}
+function updateClock(){const e=document.getElementById('clock');if(e)e.textContent=clock(timerLeft)}
+function toggleTimer(){const b=document.getElementById('timerToggle');if(timerInterval){stopTimer();if(b)b.textContent='WZNÓW'}else{if(b)b.textContent='PAUZA';timerInterval=setInterval(()=>{timerLeft--;updateClock();if(timerLeft<=0){stopTimer();if(b)b.textContent='START';if(navigator.vibrate)navigator.vibrate([300,150,300]);alert('Koniec przerwy!')}},1000)}}
+function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null}}
+function resetTimer(){stopTimer();timerLeft=90;updateClock();const b=document.getElementById('timerToggle');if(b)b.textContent='START'}
+function backupView(){current=null;stopTimer();document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Kopia danych</h1><div class="card"><b>Eksportuj kopię</b><p class="muted">Zapisz plik z historią treningów i pomiarami.</p><button class="primary" onclick="exportData()">POBIERZ KOPIĘ</button></div><div class="card"><b>Przywróć kopię</b><p class="muted">Wybierz wcześniej wyeksportowany plik JSON. Przywrócenie zastąpi aktualne dane.</p><input type="file" id="importFile" accept="application/json"><button class="primary" onclick="importData()">PRZYWRÓĆ DANE</button></div>`}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-tracker-kopia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){const f=document.getElementById('importFile').files[0];if(!f)return alert('Najpierw wybierz plik.');const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.sessions||!x.bodyweight)throw Error();if(confirm('Zastąpić aktualne dane kopią?')){db=x;persist();home()}}catch(e){alert('Nieprawidłowy plik kopii.')}};r.readAsText(f)}
+document.getElementById('settingsBtn').onclick=backupView;
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+home();
+</script></body></html>
