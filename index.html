@@ -13,16 +13,25 @@ button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{max-
 h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted);margin:0 0 10px}
 .hero{background:linear-gradient(135deg,#202a35,#151b23);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:22px}.hero p{margin:7px 0 0;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:34px;font-weight:900;color:var(--green)}.workout small{display:block;color:var(--muted);margin-top:5px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.exercise{font-weight:750;line-height:1.3;margin-bottom:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.exercise{font-weight:750;line-height:1.3;flex:1}
+.ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:13px}
+.edit-mini{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:13px;color:var(--muted);flex-shrink:0}
+.edit-mini:active{border-color:var(--green);color:var(--green)}
 .set-row{display:grid;grid-template-columns:64px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
 .set-label{font-size:13px;font-weight:700;color:var(--muted)}
 .set-head{display:grid;grid-template-columns:64px 1fr 1fr;gap:8px;margin-bottom:6px;font-size:11px;color:var(--muted);letter-spacing:.5px}
 .set-input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:10px 11px;color:var(--txt);outline:none}.set-input:focus{border-color:var(--green)}
 .field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--txt);outline:none}.field input:focus{border-color:var(--green)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--green2);color:var(--green);padding:6px 9px;border-radius:20px;font-weight:800}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--green2);color:var(--green);padding:6px 9px;border-radius:20px;font-weight:800;white-space:nowrap}
 .primary{width:100%;background:var(--green);color:#12170c;font-weight:900;border-radius:14px;padding:16px;margin-top:12px}.secondary{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.danger{color:var(--red)}.back{margin-bottom:18px}.section{margin:22px 0}.historyitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0}.historyitem strong{display:block;margin-bottom:5px}
 .timer{font-size:48px;font-weight:900;text-align:center;padding:18px 0;font-variant-numeric:tabular-nums}.timercontrols{display:flex;gap:8px}.timercontrols button{flex:1}
 .notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}.hidden{display:none!important}
+.plan-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.plan-row input{flex:1;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--txt);outline:none}
+.plan-row input:focus{border-color:var(--green)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--muted)}
+.tabs button.active{border-color:var(--green);color:var(--green);background:var(--green2)}
 @media(min-width:560px){.app{padding:26px 24px}.grid{gap:16px}}
 </style></head>
 <body><main class="app">
@@ -30,17 +39,24 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 <div id="view"></div>
 </main>
 <script>
-const PLANS = {"A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"], "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"], "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"], "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]};
+const DEFAULT_PLANS = {"A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"], "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"], "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"], "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]};
 const KEY='gymTrackerData_v2';
 const SETS_COUNT = 4;
-let db=load(), current=null, draft={}, timerInterval=null, timerLeft=90;
+let db=load(), current=null, draft={}, timerInterval=null, timerLeft=90, editPlanTab='A';
+
+function cloneDefaultPlans(){
+  return JSON.parse(JSON.stringify(DEFAULT_PLANS));
+}
 
 function load(){
+  let data;
   try{
-    return JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem('gymTrackerData_v1')) || {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]};
+    data = JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem('gymTrackerData_v1')) || {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]};
   }catch(e){
-    return {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]};
+    data = {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]};
   }
+  if(!data.plans) data.plans = cloneDefaultPlans();
+  return data;
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -53,19 +69,19 @@ function home(){
  document.getElementById('view').innerHTML=`
  <section class="hero"><div class="eyebrow">TWÓJ PLAN TRENINGOWY</div><h1>Gotowy na trening?</h1><p>Wybierz plan i zapisuj wyniki z 4 serii bezpośrednio na telefonie.</p></section>
  <div class="row section"><h2>Wybierz trening</h2><span class="tag">${count} zapisanych</span></div>
- <div class="grid">${['A','B','C','D'].map(k=>`<button class="workout" onclick="start('${k}')"><div class="letter">${k}</div><b>Trening ${k}</b><small>${PLANS[k].length} ćwiczeń</small><small>${latest(k)?'Ostatnio: '+fmt(latest(k).date):'Jeszcze bez zapisów'}</small></button>`).join('')}</div>
+ <div class="grid">${['A','B','C','D'].map(k=>`<button class="workout" onclick="start('${k}')"><div class="letter">${k}</div><b>Trening ${k}</b><small>${db.plans[k].length} ćwiczeń</small><small>${latest(k)?'Ostatnio: '+fmt(latest(k).date):'Jeszcze bez zapisów'}</small></button>`).join('')}</div>
  <div class="section"><h2>Twoje narzędzia</h2><div class="grid">
  <button class="workout" onclick="historyView()"><div class="letter">↗</div><b>Historia</b><small>Wyniki i progres</small></button>
  <button class="workout" onclick="timerView()"><div class="letter">◷</div><b>Stoper przerw</b><small>Odliczanie odpoczynku</small></button>
  <button class="workout" onclick="weightView()"><div class="letter">⚖</div><b>Waga ciała</b><small>Pomiary w czasie</small></button>
- <button class="workout" onclick="backupView()"><div class="letter">⇧</div><b>Kopia danych</b><small>Eksport i import</small></button>
+ <button class="workout" onclick="backupView()"><div class="letter">⚙</div><b>Plany i kopia</b><small>Edycja ćwiczeń i dane</small></button>
  </div></div>
  <p class="notice">Dane są przechowywane lokalnie w tej przeglądarce na tym iPhonie. Regularnie eksportuj kopię zapasową.</p>`;
 }
 
 function start(code){
  current=code; const prev=latest(code); draft={};
- PLANS[code].forEach((name,i)=>{
+ db.plans[code].forEach((name,i)=>{
    const p = prev?.items?.[i];
    if(p && Array.isArray(p.sets)){
      draft[i] = Array.from({length:SETS_COUNT}, (_,s)=>({
@@ -80,6 +96,16 @@ function start(code){
    }
  });
  renderWorkout();
+}
+
+function editExerciseInline(idx){
+  const currentName = db.plans[current][idx];
+  const nextName = prompt('Wpisz nową nazwę ćwiczenia:', currentName);
+  if(nextName !== null && nextName.trim() !== ''){
+    db.plans[current][idx] = nextName.trim();
+    persist();
+    renderWorkout();
+  }
 }
 
 function formatPrev(item, plank){
@@ -98,13 +124,17 @@ function renderWorkout(){
  const code=current, prev=latest(code);
  document.getElementById('view').innerHTML=`
  <button class="secondary back" onclick="home()">← Wróć</button>
- <div class="eyebrow">PLAN TRENINGOWY</div><div class="row"><h1>Trening ${code}</h1><span class="tag">${PLANS[code].length} ćwiczeń</span></div>
+ <div class="eyebrow">PLAN TRENINGOWY</div><div class="row"><h1>Trening ${code}</h1><span class="tag">${db.plans[code].length} ćwiczeń</span></div>
  <p class="muted">${prev?'Poprzedni zapis: '+fmt(prev.date):'To będzie Twój pierwszy zapis tego treningu.'}</p>
- ${PLANS[code].map((name,i)=>{
+ ${db.plans[code].map((name,i)=>{
    const plank=name.toLowerCase().includes('plank');
    const old=prev?.items?.[i];
    return `<article class="card">
-     <div class="row"><div class="exercise">${i+1}. ${esc(name)}</div>${plank?'<span class="tag">CZAS</span>':''}</div>
+     <div class="ex-head">
+       <div class="exercise">${i+1}. ${esc(name)}</div>
+       ${plank?'<span class="tag">CZAS</span>':''}
+       <button class="edit-mini" onclick="editExerciseInline(${i})" title="Zmień nazwę ćwiczenia">✎ Zmień</button>
+     </div>
      <div class="set-head"><span>SERIA</span><span>${plank?'CZAS (SEK.)':'CIĘŻAR (KG)'}</span><span>${plank?'—':'POWTÓRZENIA'}</span></div>
      ${Array.from({length:SETS_COUNT}, (_,s)=>`
        <div class="set-row">
@@ -122,7 +152,7 @@ function renderWorkout(){
 }
 
 function saveSession(){
- const items=PLANS[current].map((name,i)=>({
+ const items=db.plans[current].map((name,i)=>({
    name,
    sets: draft[i].map(s=>({
      weight: s.weight===''?'':Number(s.weight),
@@ -162,9 +192,59 @@ function updateClock(){const e=document.getElementById('clock');if(e)e.textConte
 function toggleTimer(){const b=document.getElementById('timerToggle');if(timerInterval){stopTimer();if(b)b.textContent='WZNÓW'}else{if(b)b.textContent='PAUZA';timerInterval=setInterval(()=>{timerLeft--;updateClock();if(timerLeft<=0){stopTimer();if(b)b.textContent='START';if(navigator.vibrate)navigator.vibrate([300,150,300]);alert('Koniec przerwy!')}},1000)}}
 function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null}}
 function resetTimer(){stopTimer();timerLeft=90;updateClock();const b=document.getElementById('timerToggle');if(b)b.textContent='START'}
-function backupView(){current=null;stopTimer();document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Kopia danych</h1><div class="card"><b>Eksportuj kopię</b><p class="muted">Zapisz plik z historią treningów i pomiarami.</p><button class="primary" onclick="exportData()">POBIERZ KOPIĘ</button></div><div class="card"><b>Przywróć kopię</b><p class="muted">Wybierz wcześniej wyeksportowany plik JSON. Przywrócenie zastąpi aktualne dane.</p><input type="file" id="importFile" accept="application/json"><button class="primary" onclick="importData()">PRZYWRÓĆ DANE</button></div>`}
+
+function setPlanTab(code){editPlanTab=code;backupView();}
+function updatePlanItem(idx,val){db.plans[editPlanTab][idx]=val;persist();}
+function removePlanItem(idx){
+  if(db.plans[editPlanTab].length<=1) return alert('Plan musi mieć przynajmniej jedno ćwiczenie.');
+  if(confirm('Usunąć to ćwiczenie z planu?')){
+    db.plans[editPlanTab].splice(idx,1);
+    persist();
+    backupView();
+  }
+}
+function addPlanItem(){
+  db.plans[editPlanTab].push('Nowe ćwiczenie');
+  persist();
+  backupView();
+}
+function resetDefaultPlans(){
+  if(confirm('Przywrócić pierwotne nazwy wszystkich ćwiczeń w planach A, B, C i D?')){
+    db.plans = cloneDefaultPlans();
+    persist();
+    backupView();
+  }
+}
+
+function backupView(){
+ current=null;stopTimer();
+ const list = db.plans[editPlanTab];
+ document.getElementById('view').innerHTML=`
+ <button class="secondary back" onclick="home()">← Wróć</button>
+ <h1>Ustawienia</h1>
+ <div class="card">
+   <div class="eyebrow">EDYCJA PLANÓW TRENINGOWYCH</div>
+   <p class="muted" style="margin-top:0">Wybierz plan i zmień nazwy ćwiczeń, dodaj nowe lub usuń zbędne.</p>
+   <div class="tabs">
+     ${['A','B','C','D'].map(k=>`<button class="${editPlanTab===k?'active':''}" onclick="setPlanTab('${k}')">Plan ${k}</button>`).join('')}
+   </div>
+   ${list.map((name,i)=>`
+     <div class="plan-row">
+       <input type="text" value="${esc(name)}" onchange="updatePlanItem(${i},this.value)" placeholder="Nazwa ćwiczenia">
+       <button class="secondary danger" onclick="removePlanItem(${i})" title="Usuń ćwiczenie">✕</button>
+     </div>
+   `).join('')}
+   <div class="row" style="margin-top:10px">
+     <button class="secondary" style="flex:1" onclick="addPlanItem()">+ Dodaj ćwiczenie</button>
+     <button class="secondary danger" onclick="resetDefaultPlans()">Resetuj plany</button>
+   </div>
+ </div>
+ <div class="card"><b>Eksportuj kopię</b><p class="muted">Zapisz plik z historią treningów, planami i pomiarami.</p><button class="primary" onclick="exportData()">POBIERZ KOPIĘ</button></div>
+ <div class="card"><b>Przywróć kopię</b><p class="muted">Wybierz wcześniej wyeksportowany plik JSON. Przywrócenie zastąpi aktualne dane.</p><input type="file" id="importFile" accept="application/json"><button class="primary" onclick="importData()">PRZYWRÓĆ DANE</button></div>`;
+}
+
 function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-tracker-kopia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(){const f=document.getElementById('importFile').files[0];if(!f)return alert('Najpierw wybierz plik.');const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.sessions||!x.bodyweight)throw Error();if(confirm('Zastąpić aktualne dane kopią?')){db=x;persist();home()}}catch(e){alert('Nieprawidłowy plik kopii.')}};r.readAsText(f)}
+function importData(){const f=document.getElementById('importFile').files[0];if(!f)return alert('Najpierw wybierz plik.');const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.sessions||!x.bodyweight)throw Error();if(confirm('Zastąpić aktualne dane kopią?')){if(!x.plans)x.plans=cloneDefaultPlans();db=x;persist();home()}}catch(e){alert('Nieprawidłowy plik kopii.')}};r.readAsText(f)}
 document.getElementById('settingsBtn').onclick=backupView;
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 home();
