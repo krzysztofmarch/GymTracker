@@ -13,6 +13,8 @@ button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{max-
 h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted);margin:0 0 10px}
 .hero{background:linear-gradient(135deg,#202a35,#151b23);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:22px}.hero p{margin:7px 0 0;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:34px;font-weight:900;color:var(--green)}.workout small{display:block;color:var(--muted);margin-top:5px}
+.workout.full{grid-column:1 / -1;min-height:auto;display:flex;align-items:center;justify-content:space-between;border-color:var(--green2);background:linear-gradient(135deg,#1b2419,#171c24)}
+.workout.full .letter{font-size:28px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.exercise{font-weight:750;line-height:1.3;flex:1}
 .ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:13px}
 .edit-mini{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:13px;color:var(--muted);flex-shrink:0}
@@ -35,6 +37,8 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tabs button{flex:1;padding:10px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--muted)}
 .tabs button.active{border-color:var(--green);color:var(--green);background:var(--green2)}
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:13px;background:#000}
+.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 @media(min-width:560px){.app{padding:26px 24px}.grid{gap:16px}}
 </style></head>
 <body><main class="app">
@@ -78,8 +82,24 @@ function home(){
  <button class="workout" onclick="timerView()"><div class="letter">◷</div><b>Stoper przerw</b><small>Odliczanie odpoczynku</small></button>
  <button class="workout" onclick="weightView()"><div class="letter">⚖</div><b>Waga ciała</b><small>Pomiary w czasie</small></button>
  <button class="workout" onclick="backupView()"><div class="letter">⚙</div><b>Plany i kopia</b><small>Edycja ćwiczeń i dane</small></button>
+ <button class="workout full" onclick="motivationView()"><div><b>MOTYWACJA</b><small>Zastrzyk energii przed serią</small></div><div class="letter">▶</div></button>
  </div></div>
  <p class="notice">Dane są przechowywane lokalnie w tej przeglądarce na tym telefonie. Regularnie eksportuj kopię zapasową.</p>`;
+}
+
+function motivationView(){
+ current=null; stopTimer();
+ document.getElementById('view').innerHTML=`
+ <button class="secondary back" onclick="home()">← Wróć</button>
+ <div class="eyebrow">NASTAWIENIE</div>
+ <h1>Motywacja</h1>
+ <p class="muted">Włącz, zanim podejdziesz do sztangi.</p>
+ <div class="card">
+   <div class="video-wrap">
+     <iframe src="https://youtube.com" title="Motywacja" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+   </div>
+ </div>
+ <p class="notice">Odtworzenie wideo wymaga połączenia z internetem.</p>`;
 }
 
 function start(code){
