@@ -7,11 +7,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Gym Tracker</title>
 <style>
-:root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777;--blue:#38bdf8}
+:root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777;--blue:#38bdf8;--amber:#f59e0b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{max-width:680px;margin:auto;padding:18px 16px 36px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}.brand{font-weight:900;letter-spacing:1.6px;font-size:18px}.brand span{color:var(--green)}.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
 h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted);margin:0 0 10px}
 .hero{background:linear-gradient(135deg,#202a35,#151b23);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:22px}.hero p{margin:7px 0 0;color:var(--muted);font-size:14px}
+.phase-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.phase-btn{background:#0e131a;border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-align:left;transition:.15s}
+.phase-btn b{display:block;font-size:14px;margin-bottom:2px}
+.phase-btn small{display:block;font-size:11px;color:var(--muted)}
+.phase-btn.active-bulk{border-color:var(--green);background:var(--green2)}
+.phase-btn.active-bulk b{color:var(--green)}
+.phase-btn.active-cut{border-color:var(--blue);background:#132638}
+.phase-btn.active-cut b{color:var(--blue)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:34px;font-weight:900;color:var(--green)}.workout small{display:block;color:var(--muted);margin-top:5px}
 .workout.full{grid-column:1 / -1;min-height:auto;display:flex;align-items:center;justify-content:space-between;border-color:var(--green2);background:linear-gradient(135deg,#1b2419,#171c24)}
 .workout.full .letter{font-size:28px}
@@ -28,6 +36,7 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .add-set-btn{width:100%;background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:9px;font-size:13px;font-weight:700;color:var(--green);margin-top:4px}
 .field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--txt);outline:none}.field input:focus{border-color:var(--green)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--green2);color:var(--green);padding:6px 9px;border-radius:20px;font-weight:800;white-space:nowrap}
+.tag.blue{background:#132638;color:var(--blue)}
 .primary{width:100%;background:var(--green);color:#12170c;font-weight:900;border-radius:14px;padding:16px;margin-top:12px}.secondary{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.danger{color:var(--red)}.back{margin-bottom:18px}.section{margin:22px 0}.historyitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0}.historyitem strong{display:block;margin-bottom:5px}
 .timer{font-size:48px;font-weight:900;text-align:center;padding:18px 0;font-variant-numeric:tabular-nums}.timercontrols{display:flex;gap:8px}.timercontrols button{flex:1}
 .notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}.hidden{display:none!important}
@@ -44,6 +53,13 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .stat-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
 .stat-box b{display:block;font-size:16px;color:var(--green);margin-bottom:2px}
 .stat-box span{font-size:11px;color:var(--muted)}
+.ai-box{border-left:3px solid var(--green);background:linear-gradient(135deg,#19231b,#151a22)}
+.ai-box.cut{border-left-color:var(--blue);background:linear-gradient(135deg,#14212e,#151a22)}
+.ai-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.ai-item:last-child{border-bottom:0;padding-bottom:0}
+.badge-up{color:var(--green);font-weight:800}
+.badge-eq{color:var(--blue);font-weight:800}
+.badge-dn{color:var(--amber);font-weight:800}
 @media(min-width:560px){.app{padding:26px 24px}.grid{gap:16px}}
 </style></head>
 <body><main class="app">
@@ -68,6 +84,7 @@ function load(){
     data = {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]};
   }
   if(!data.plans) data.plans = cloneDefaultPlans();
+  if(!data.phase) data.phase = 'bulk'; // 'bulk' = masa, 'cut' = redukcja
   return data;
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
@@ -75,6 +92,17 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function fmt(d){return new Date(d).toLocaleDateString('pl-PL',{day:'2-digit',month:'long',year:'numeric'})}
 function fmtShort(d){return new Date(d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})}
 function latest(code){return db.sessions[code]?.[0]||null}
+
+function setPhase(p){
+  db.phase = p;
+  persist();
+  if(current) renderWorkout();
+  else home();
+}
+
+function phaseLabel(p){
+  return p === 'cut' ? 'REDUKCJA' : 'OKRES MASOWY';
+}
 
 function calcSessionVolume(session){
   let total = 0;
@@ -96,21 +124,231 @@ function calcSessionVolume(session){
   return Math.round(total);
 }
 
+function analyzeWorkout(code, sessionObj, prevSession){
+  const phase = sessionObj.phase || db.phase || 'bulk';
+  const isCut = phase === 'cut';
+  const curVol = calcSessionVolume(sessionObj);
+  const curCardio = Number(sessionObj.cardio) || 0;
+
+  if(!prevSession){
+    return {
+      phase,
+      headline: `Pierwszy zapisany Trening ${code} (${phaseLabel(phase)}). Wyznaczono punkt odniesienia!`,
+      summary: isCut
+        ? `Na redukcji najważniejsze będzie utrzymanie obecnych ciężarów roboczych przy deficycie kalorycznym oraz regularne cardio.`
+        : `W okresie masowym traktuj te wyniki jako bazę — na kolejnym treningu celuj w +1 powtórzenie lub minimalny skok ciężaru.`,
+      exNotes: sessionObj.items.map(it => {
+        const plank = it.name.toLowerCase().includes('plank');
+        if(plank){
+          const maxSec = Math.max(0, ...(it.sets||[]).map(s=>Number(s.weight)||0));
+          return {name: it.name, status: 'eq', text: maxSec ? `Zapisano bazowy czas: ${maxSec} sek.` : 'Brak wpisu czasu.'};
+        }
+        const maxW = Math.max(0, ...(it.sets||[]).map(s=>Number(s.weight)||0));
+        const sumR = (it.sets||[]).reduce((a,s)=>a+(Number(s.reps)||0),0);
+        return {name: it.name, status: 'eq', text: maxW || sumR ? `Baza startowa: maks. ${maxW} kg (łącznie ${sumR} powt.).` : 'Pominięto w tym treningu.'};
+      }),
+      coachTip: isCut
+        ? (curCardio > 0 ? `Dobra robota z cardio (${curCardio} min) — wspiera deficyt bez nadmiernego obciążania układu nerwowego.` : `Rozważ dodanie 15–25 min lekkiego cardio po treningu, aby przyspieszyć redukcję.`)
+        : `Pamiętaj o nadwyżce kalorycznej i białku (~1.8–2.2 g/kg masy ciała), żeby przełożyć ten bodziec na wzrost siły.`
+    };
+  }
+
+  const prevVol = calcSessionVolume(prevSession);
+  const prevCardio = Number(prevSession.cardio) || 0;
+  const volDiff = curVol - prevVol;
+  const volPct = prevVol > 0 ? Math.round((volDiff / prevVol) * 100) : 0;
+
+  let headline = '';
+  if(volDiff > 0){
+    headline = `Progres tonażu o +${volDiff} kg (+${volPct}%) względem poprzedniego Treningu ${code}!`;
+  } else if(volDiff === 0){
+    headline = `Identyczny tonaż (${curVol} kg) jak na poprzednim Treningu ${code}.`;
+  } else {
+    headline = isCut
+      ? `Tonaż niższy o ${Math.abs(volDiff)} kg (${volPct}%) — typowe na redukcji przy mniejszym zapasie glikogenu.`
+      : `Tonaż niższy o ${Math.abs(volDiff)} kg (${volPct}%) względem poprzedniej sesji.`;
+  }
+
+  let progressedCount = 0;
+  let regressedCount = 0;
+  const exNotes = [];
+
+  sessionObj.items.forEach(curIt => {
+    const prevIt = (prevSession.items || []).find(p => p.name.trim().toLowerCase() === curIt.name.trim().toLowerCase());
+    if(!prevIt) return;
+
+    const plank = curIt.name.toLowerCase().includes('plank');
+    if(plank){
+      const curSec = (curIt.sets||[]).reduce((a,s)=>a+(Number(s.weight)||0),0);
+      const prevSec = Array.isArray(prevIt.sets)
+        ? prevIt.sets.reduce((a,s)=>a+(Number(s.weight)||0),0)
+        : (Number(prevIt.weight)||0);
+      if(curSec === 0 && prevSec === 0) return;
+      const diff = curSec - prevSec;
+      if(diff > 0){
+        progressedCount++;
+        exNotes.push({name: curIt.name, status: 'up', text: `+${diff} sek. więcej łącznie (${curSec}s vs ${prevSec}s). Świetna wytrzymałość core!`});
+      } else if(diff === 0){
+        exNotes.push({name: curIt.name, status: 'eq', text: `Utrzymany czas (${curSec}s). Spróbuj dołożyć +5 sek. w pierwszej serii następnym razem.`});
+      } else {
+        regressedCount++;
+        exNotes.push({name: curIt.name, status: 'dn', text: `${diff} sek. mniej (${curSec}s vs ${prevSec}s) — prawdopodobnie większe zmęczenie po ćwiczeniach wielostawowych.`});
+      }
+      return;
+    }
+
+    const curSets = curIt.sets || [];
+    const prevSets = Array.isArray(prevIt.sets) ? prevIt.sets : [{weight: prevIt.weight, reps: prevIt.reps}];
+
+    const curMaxW = Math.max(0, ...curSets.map(s=>Number(s.weight)||0));
+    const prevMaxW = Math.max(0, ...prevSets.map(s=>Number(s.weight)||0));
+    const curReps = curSets.reduce((a,s)=>a+(Number(s.reps)||0),0);
+    const prevReps = prevSets.reduce((a,s)=>a+(Number(s.reps)||0),0);
+    const curExVol = curSets.reduce((a,s)=>a+((Number(s.weight)||0)*(Number(s.reps)||0)),0);
+    const prevExVol = prevSets.reduce((a,s)=>a+((Number(s.weight)||0)*(Number(s.reps)||0)),0);
+
+    if(curExVol === 0 && prevExVol === 0) return;
+
+    if(curMaxW > prevMaxW){
+      progressedCount++;
+      exNotes.push({
+        name: curIt.name,
+        status: 'up',
+        text: `Nowy rekord ciężaru: ${curMaxW} kg (poprzednio ${prevMaxW} kg). ${isCut ? 'Znakomity sygnał utrzymania siły na redukcji!' : 'Ustabilizuj teraz ten ciężar w kolejnych seriach.'}`
+      });
+    } else if(curMaxW === prevMaxW && curReps > prevReps){
+      progressedCount++;
+      exNotes.push({
+        name: curIt.name,
+        status: 'up',
+        text: `Więcej powtórzeń na tym samym ciężarze ${curMaxW} kg (${curReps} vs ${prevReps} powt. łącznie). ${curReps >= prevReps + 4 ? 'Gotowość do dołożenia +1.25/2.5 kg!' : 'Dokładnie tak buduje się progres.'}`
+      });
+    } else if(curMaxW === prevMaxW && curReps === prevReps){
+      exNotes.push({
+        name: curIt.name,
+        status: 'eq',
+        text: `Powtórzony wynik (${curMaxW} kg, ${curReps} powt.). ${isCut ? 'Na redukcji obrona wyniku to pełny sukces.' : 'Na kolejnym treningu powalcz o +1 powtórzenie w 1. serii.'}`
+      });
+    } else if(curMaxW === prevMaxW && curReps < prevReps){
+      regressedCount++;
+      exNotes.push({
+        name: curIt.name,
+        status: 'dn',
+        text: `Ciężar ${curMaxW} kg utrzymany, ale mniej powtórzeń (${curReps} vs ${prevReps}). ${isCut ? 'Naturalne przy deficycie — nie obniżaj ciężaru, dopóki mieścisz się w widełkach.' : 'Zadbaj o dłuższe przerwy (2–3 min) między seriami.'}`
+      });
+    } else {
+      regressedCount++;
+      exNotes.push({
+        name: curIt.name,
+        status: 'dn',
+        text: `Mniejszy ciężar (${curMaxW} kg vs ${prevMaxW} kg), łączny tonaż ćwiczenia ${curExVol >= prevExVol ? 'utrzymany' : 'niższy'}. ${isCut ? 'Pilnuj, by nie schodzić z ciężaru zbyt gwałtownie na redukcji.' : 'Sprawdź regenerację i sen przed następną sesją.'}`
+      });
+    }
+  });
+
+  let summary = '';
+  if(isCut){
+    summary = `Tryb REDUKCJA: Progres w ${progressedCount} ćw., utrzymanie/spadek w ${regressedCount} ćw. ` +
+      (progressedCount > 0
+        ? `Świetnie bronisz siły mimo ujemnego bilansu kalorycznego — organizm ma jasny sygnał, by zachować mięśnie.`
+        : `Priorytetem na redukcji jest utrzymanie ciężaru na sztandze nawet kosztem 1–2 powtórzeń w ostatnich seriach.`);
+  } else {
+    summary = `Tryb OKRES MASOWY: Progres w ${progressedCount} ćw., spadek w ${regressedCount} ćw. ` +
+      (regressedCount >= 3
+        ? `Spadek w kilku ćwiczeniach naraz sugeruje zmęczenie — rozważ dodatkowy dzień wolny lub lekkie podbicie węglowodanów przed treningiem.`
+        : `Kierunek jest właściwy — dąż do stopniowego dokładania powtórzeń lub mikro-obciążeń co tydzień.`);
+  }
+
+  let coachTip = '';
+  if(isCut){
+    if(curCardio > prevCardio) coachTip = `Cardio wzrosło z ${prevCardio} do ${curCardio} min — kontroluj wagę w narzędziu „Waga ciała”, aby tempo spadku nie przekraczało ~0.5–1% masy ciała tygodniowo.`;
+    else if(curCardio === 0) coachTip = `Brak wpisanego cardio w tej sesji. Jeśli waga stoi w miejscu przez 2 tygodnie, dodaj 15–20 min po treningu.`;
+    else coachTip = `Cardio na stałym poziomie (${curCardio} min). Trzymaj białko wysoko (~2 g/kg), by chronić mięśnie.`;
+  } else {
+    if(curCardio > 30) coachTip = `Zrobiłeś aż ${curCardio} min cardio na masie — pamiętaj, żeby doliczyć spalone kalorie do swojego bilansu, inaczej zahamujesz przyrosty.`;
+    else coachTip = `Wskazówka na kolejny Trening ${code}: wybierz 1–2 ćwiczenia, w których dziś powtórzyłeś wynik, i spróbuj dołożyć w nich +1 powtórzenie w pierwszej serii.`;
+  }
+
+  return {phase, headline, summary, exNotes, coachTip};
+}
+
 function home(){
  current=null; stopTimer();
  const count=Object.values(db.sessions).reduce((a,b)=>a+b.length,0);
+ const isCut = db.phase === 'cut';
  document.getElementById('view').innerHTML=`
- <section class="hero"><div class="eyebrow">TWÓJ PLAN TRENINGOWY</div><h1>Gotowy na trening?</h1><p>Wybierz plan, zapisuj serie oraz cardio i śledź swój wykres progresu.</p></section>
+ <section class="hero">
+   <div class="row"><div class="eyebrow" style="margin:0">AKTUALNY ETAP</div><span class="tag ${isCut?'blue':''}">${phaseLabel(db.phase)}</span></div>
+   <h1 style="margin-top:8px">Gotowy na trening?</h1>
+   <p>Wybierz swój aktualny okres, aby analiza AI dopasowała wnioski do celu:</p>
+   <div class="phase-switch">
+     <button class="phase-btn ${!isCut?'active-bulk':''}" onclick="setPhase('bulk')">
+       <b>💪 Okres masowy</b>
+       <small>Progres siły i objętości</small>
+     </button>
+     <button class="phase-btn ${isCut?'active-cut':''}" onclick="setPhase('cut')">
+       <b>🔥 Redukcja</b>
+       <small>Obrona siły i cardio</small>
+     </button>
+   </div>
+ </section>
  <div class="row section"><h2>Wybierz trening</h2><span class="tag">${count} zapisanych</span></div>
  <div class="grid">${['A','B','C','D'].map(k=>`<button class="workout" onclick="start('${k}')"><div class="letter">${k}</div><b>Trening ${k}</b><small>${db.plans[k].length} ćwiczeń</small><small>${latest(k)?'Ostatnio: '+fmt(latest(k).date):'Jeszcze bez zapisów'}</small></button>`).join('')}</div>
  <div class="section"><h2>Twoje narzędzia</h2><div class="grid">
  <button class="workout" onclick="progressView()"><div class="letter">📈</div><b>Wykres progresu</b><small>Tonaż i cardio A–D</small></button>
- <button class="workout" onclick="historyView()"><div class="letter">↗</div><b>Historia</b><small>Wszystkie zapisy</small></button>
+ <button class="workout" onclick="historyView()"><div class="letter">↗</div><b>Historia i analiza</b><small>Porównania treningów</small></button>
  <button class="workout" onclick="timerView()"><div class="letter">◷</div><b>Stoper przerw</b><small>Odliczanie odpoczynku</small></button>
  <button class="workout" onclick="weightView()"><div class="letter">⚖</div><b>Waga ciała</b><small>Pomiary w czasie</small></button>
  <button class="workout full" onclick="motivationView()"><div><b>MOTYWACJA</b><small>Zastrzyk energii przed serią</small></div><div class="letter">▶</div></button>
  </div></div>
  <p class="notice">Dane są przechowywane lokalnie w tej przeglądarce na tym telefonie. W ustawieniach (⚙) wyeksportujesz kopię zapasową.</p>`;
+}
+
+function analysisView(code, sessionId){
+  current=null; stopTimer();
+  const list = db.sessions[code] || [];
+  const idx = list.findIndex(s => s.id === sessionId);
+  if(idx === -1) return home();
+  const sessionObj = list[idx];
+  const prevSession = list[idx + 1] || null;
+  const report = analyzeWorkout(code, sessionObj, prevSession);
+  const isCut = report.phase === 'cut';
+
+  document.getElementById('view').innerHTML=`
+  <button class="secondary back" onclick="home()">← Ekran główny</button>
+  <div class="row">
+    <div>
+      <div class="eyebrow">ANALIZA TRENINGU ${code}</div>
+      <h1>Podsumowanie</h1>
+    </div>
+    <span class="tag ${isCut?'blue':''}">${phaseLabel(report.phase)}</span>
+  </div>
+  <p class="muted">${fmt(sessionObj.date)} • Tonaż: <b>${calcSessionVolume(sessionObj)} kg</b> • Cardio: <b>${sessionObj.cardio||0} min</b></p>
+
+  <div class="card ai-box ${isCut?'cut':''}">
+    <div class="eyebrow">WERDYKT ANALIZY</div>
+    <strong style="font-size:17px;display:block;margin-bottom:8px;line-height:1.35">${esc(report.headline)}</strong>
+    <p style="margin:0;color:var(--txt);font-size:14px;line-height:1.5">${esc(report.summary)}</p>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">PORÓWNANIE ĆWICZEŃ</div>
+    ${report.exNotes.length ? report.exNotes.map(n=>`
+      <div class="ai-item">
+        <div style="font-weight:750;margin-bottom:3px">
+          <span class="badge-${n.status}">${n.status==='up'?'▲':(n.status==='dn'?'▼':'●')}</span> ${esc(n.name)}
+        </div>
+        <div class="muted" style="font-size:13px">${esc(n.text)}</div>
+      </div>
+    `).join('') : '<p class="muted">Brak wypełnionych ćwiczeń do porównania.</p>'}
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">WSKAZÓWKA NA KOLEJNY TRENING</div>
+    <p style="margin:0;font-size:14px;line-height:1.5">${esc(report.coachTip)}</p>
+  </div>
+
+  <button class="primary" onclick="progressView()">ZOBACZ WYKRES PROGRESU 📈</button>`;
 }
 
 function setChartMetric(m){
@@ -212,6 +450,7 @@ function progressView(){
          <strong>Trening ${s.code} <span class="muted" style="font-weight:400">(${fmt(s.date)})</span></strong>
          <div class="notice" style="margin-top:2px">Tonaż: <b>${s.volume} kg</b> • Cardio: <b>${s.cardioVal} min</b>${s.bodyweight?` • Waga: <b>${s.bodyweight} kg</b>`:''}</div>
        </div>
+       <button class="secondary" style="padding:8px 10px;font-size:12px" onclick="analysisView('${s.code}',${s.id})">Analiza</button>
      </div>
    `).join('')}
  </div>` : ''}`;
@@ -296,9 +535,16 @@ function formatPrev(item, plank){
 
 function renderWorkout(){
  const code=current, prev=latest(code);
+ const isCut = db.phase === 'cut';
  document.getElementById('view').innerHTML=`
  <button class="secondary back" onclick="home()">← Wróć</button>
- <div class="eyebrow">PLAN TRENINGOWY</div><div class="row"><h1>Trening ${code}</h1><span class="tag">${db.plans[code].length} ćwiczeń</span></div>
+ <div class="row">
+   <div>
+     <div class="eyebrow">PLAN TRENINGOWY</div>
+     <h1>Trening ${code}</h1>
+   </div>
+   <span class="tag ${isCut?'blue':''}">${phaseLabel(db.phase)}</span>
+ </div>
  <p class="muted">${prev?'Poprzedni zapis: '+fmt(prev.date):'To będzie Twój pierwszy zapis tego treningu.'}</p>
  ${db.plans[code].map((name,i)=>{
    const plank=name.toLowerCase().includes('plank');
@@ -330,11 +576,12 @@ function renderWorkout(){
  </div>
  <div class="card"><div class="eyebrow">WAGA CIAŁA</div><div class="field"><label>Waga (kg) – opcjonalnie</label><input id="sessionWeight" type="number" inputmode="decimal" step="0.1" placeholder="np. 82.5"></div></div>
  <button class="primary" onclick="saveSession()">ZAKOŃCZ I ZAPISZ TRENING</button>
- <p class="notice">Po kliknięciu wyniki siłowe oraz cardio zostaną zsumowane i dodane do wykresu progresu.</p>`;
+ <p class="notice">Po zakończeniu otrzymasz pełną analizę pod kątem etapu (${phaseLabel(db.phase)}) oraz aktualizację wykresu.</p>`;
 }
 
 function saveSession(){
- const items=db.plans[current].map((name,i)=>({
+ const code = current;
+ const items=db.plans[code].map((name,i)=>({
    name,
    sets: draft[i].map(s=>({
      weight: s.weight===''?'':Number(s.weight),
@@ -344,19 +591,19 @@ function saveSession(){
  const date=new Date().toISOString();
  const bw=document.getElementById('sessionWeight')?.value;
  const cardioVal=document.getElementById('sessionCardio')?.value;
+ const id = Date.now();
  const sessionObj={
-   id:Date.now(),
+   id,
    date,
+   phase: db.phase,
    items,
    cardio: cardioVal!=='' && cardioVal!==undefined ? Number(cardioVal) : 0,
    bodyweight: bw ? Number(bw) : null
  };
- db.sessions[current].unshift(sessionObj);
+ db.sessions[code].unshift(sessionObj);
  if(bw) db.bodyweight.unshift({date,weight:Number(bw)});
  persist();
- const vol = calcSessionVolume(sessionObj);
- alert(`Trening zakończony i zapisany!\nTonaż: ${vol} kg | Cardio: ${sessionObj.cardio} min`);
- progressView();
+ analysisView(code, id);
 }
 
 function historyView(){
@@ -364,13 +611,21 @@ function historyView(){
  ['A','B','C','D'].forEach(k=>db.sessions[k].forEach(s=>all.push({...s,code:k})));
  all.sort((a,b)=>new Date(b.date)-new Date(a.date));
  document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Historia</h1><p class="muted">Zapisane treningi, od najnowszego.</p>
- ${all.length?all.map(s=>`<div class="historyitem"><div class="row"><strong>Trening ${s.code}</strong><span class="tag">${fmt(s.date)}</span></div>
+ ${all.length?all.map(s=>`<div class="historyitem">
+   <div class="row">
+     <strong>Trening ${s.code} <span class="muted" style="font-weight:400;font-size:12px">(${phaseLabel(s.phase||'bulk')})</span></strong>
+     <span class="tag">${fmt(s.date)}</span>
+   </div>
  ${s.items.map(it=>{
    const plank = it.name.toLowerCase().includes('plank');
    return `<div class="notice"><b>${esc(it.name)}:</b> ${esc(formatPrev(it, plank))}</div>`;
  }).join('')}
  <div class="notice"><b>Podsumowanie:</b> Tonaż ${calcSessionVolume(s)} kg${s.cardio?` • Cardio: ${s.cardio} min`:''}${s.bodyweight?` • Waga: ${s.bodyweight} kg`:''}</div>
- <button class="secondary danger" style="margin-top:10px" onclick="deleteSession('${s.code}',${s.id})">Usuń zapis</button></div>`).join(''):'<div class="card muted">Nie masz jeszcze zapisanych treningów.</div>'}`;
+ <div class="row" style="margin-top:10px">
+   <button class="secondary" style="flex:1" onclick="analysisView('${s.code}',${s.id})">📊 Analiza treningu</button>
+   <button class="secondary danger" onclick="deleteSession('${s.code}',${s.id})">Usuń</button>
+ </div>
+ </div>`).join(''):'<div class="card muted">Nie masz jeszcze zapisanych treningów.</div>'}`;
 }
 
 function deleteSession(code,id){if(confirm('Usunąć ten trening?')){db.sessions[code]=db.sessions[code].filter(x=>x.id!==id);persist();historyView()}}
@@ -413,9 +668,24 @@ function resetDefaultPlans(){
 function backupView(){
  current=null;stopTimer();
  const list = db.plans[editPlanTab];
+ const isCut = db.phase === 'cut';
  document.getElementById('view').innerHTML=`
  <button class="secondary back" onclick="home()">← Wróć</button>
  <h1>Ustawienia</h1>
+ <div class="card">
+   <div class="eyebrow">AKTUALNY OKRES TRENINGOWY</div>
+   <p class="muted" style="margin-top:0">Wpływa na sposób oceny ciężarów, powtórzeń i cardio po treningu.</p>
+   <div class="phase-switch" style="margin-top:8px">
+     <button class="phase-btn ${!isCut?'active-bulk':''}" onclick="db.phase='bulk';persist();backupView()">
+       <b>💪 Okres masowy</b>
+       <small>Nadwyżka i progres siły</small>
+     </button>
+     <button class="phase-btn ${isCut?'active-cut':''}" onclick="db.phase='cut';persist();backupView()">
+       <b>🔥 Redukcja</b>
+       <small>Deficyt, obrona siły i cardio</small>
+     </button>
+   </div>
+ </div>
  <div class="card">
    <div class="eyebrow">EDYCJA PLANÓW TRENINGOWYCH</div>
    <p class="muted" style="margin-top:0">Wybierz plan i zmień nazwy ćwiczeń, dodaj nowe lub usuń zbędne.</p>
@@ -438,7 +708,7 @@ function backupView(){
 }
 
 function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-tracker-kopia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(){const f=document.getElementById('importFile').files[0];if(!f)return alert('Najpierw wybierz plik.');const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.sessions||!x.bodyweight)throw Error();if(confirm('Zastąpić aktualne dane kopią?')){if(!x.plans)x.plans=cloneDefaultPlans();db=x;persist();home()}}catch(e){alert('Nieprawidłowy plik kopii.')}};r.readAsText(f)}
+function importData(){const f=document.getElementById('importFile').files[0];if(!f)return alert('Najpierw wybierz plik.');const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.sessions||!x.bodyweight)throw Error();if(confirm('Zastąpić aktualne dane kopią?')){if(!x.plans)x.plans=cloneDefaultPlans();if(!x.phase)x.phase='bulk';db=x;persist();home()}}catch(e){alert('Nieprawidłowy plik kopii.')}};r.readAsText(f)}
 document.getElementById('settingsBtn').onclick=backupView;
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 home();
