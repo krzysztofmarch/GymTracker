@@ -89,6 +89,9 @@ function home(){
 
 function motivationView(){
  current=null; stopTimer();
+ const ytId = 'xR-E2pwgFJo';
+ const embedUrl = 'https://youtube-nocookie.com' + ytId + '?rel=0&playsinline=1';
+ const watchUrl = 'https://youtube.com' + ytId;
  document.getElementById('view').innerHTML=`
  <button class="secondary back" onclick="home()">← Wróć</button>
  <div class="eyebrow">NASTAWIENIE</div>
@@ -96,15 +99,14 @@ function motivationView(){
  <p class="muted">Włącz, zanim podejdziesz do sztangi.</p>
  <div class="card">
    <div class="video-wrap">
-     <iframe src="https://youtube.com" title="Motywacja" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+     <iframe src="${embedUrl}" title="Motywacja" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
    </div>
  </div>
- <a href="https://youtube.com" target="_blank" rel="noopener" style="text-decoration:none;display:block">
+ <a href="${watchUrl}" target="_blank" rel="noopener" style="text-decoration:none;display:block;margin-top:12px">
    <button class="secondary" style="width:100%">Otwórz bezpośrednio w YouTube ↗</button>
  </a>
  <p class="notice">Odtworzenie wideo wymaga połączenia z internetem.</p>`;
 }
-
 
 function start(code){
  current=code; const prev=latest(code); draft={};
