@@ -90,8 +90,8 @@ function home(){
 function motivationView(){
  current=null; stopTimer();
  const ytId = 'xR-E2pwgFJo';
- const embedUrl = 'https://youtube-nocookie.com' + ytId + '?rel=0&playsinline=1';
- const watchUrl = 'https://youtube.com' + ytId;
+ const embedUrl = ['https://', 'www.youtube.com', '/embed/', ytId, '?rel=0&playsinline=1'].join('');
+ const watchUrl = ['https://', 'www.youtube.com', '/watch?v=', ytId].join('');
  document.getElementById('view').innerHTML=`
  <button class="secondary back" onclick="home()">← Wróć</button>
  <div class="eyebrow">NASTAWIENIE</div>
@@ -107,6 +107,7 @@ function motivationView(){
  </a>
  <p class="notice">Odtworzenie wideo wymaga połączenia z internetem.</p>`;
 }
+
 
 function start(code){
  current=code; const prev=latest(code); draft={};
