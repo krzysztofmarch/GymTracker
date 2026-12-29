@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Gym Tracker</title>
 <style>
-:root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777}
+:root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777;--blue:#38bdf8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{max-width:680px;margin:auto;padding:18px 16px 36px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}.brand{font-weight:900;letter-spacing:1.6px;font-size:18px}.brand span{color:var(--green)}.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
 h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted);margin:0 0 10px}
@@ -35,10 +35,15 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .plan-row input{flex:1;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--txt);outline:none}
 .plan-row input:focus{border-color:var(--green)}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
-.tabs button{flex:1;padding:10px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--muted)}
+.tabs button{flex:1;padding:10px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--muted);font-size:13px}
 .tabs button.active{border-color:var(--green);color:var(--green);background:var(--green2)}
 .video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:13px;background:#000}
 .video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.chart-scroll{overflow-x:auto;padding-bottom:6px}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat-box b{display:block;font-size:16px;color:var(--green);margin-bottom:2px}
+.stat-box span{font-size:11px;color:var(--muted)}
 @media(min-width:560px){.app{padding:26px 24px}.grid{gap:16px}}
 </style></head>
 <body><main class="app">
@@ -46,10 +51,10 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 <div id="view"></div>
 </main>
 <script>
-const DEFAULT_PLANS = {"A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – Wyciskanie hantli na płaskiej", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"], "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"], "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"], "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]};
+const DEFAULT_PLANS = {"A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"], "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"], "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"], "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]};
 const KEY='gymTrackerData_v2';
 const DEFAULT_SETS = 4;
-let db=load(), current=null, draft={}, timerInterval=null, timerLeft=90, editPlanTab='A';
+let db=load(), current=null, draft={}, timerInterval=null, timerLeft=90, editPlanTab='A', chartMetric='volume';
 
 function cloneDefaultPlans(){
   return JSON.parse(JSON.stringify(DEFAULT_PLANS));
@@ -68,30 +73,155 @@ function load(){
 function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(d){return new Date(d).toLocaleDateString('pl-PL',{day:'2-digit',month:'long',year:'numeric'})}
+function fmtShort(d){return new Date(d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})}
 function latest(code){return db.sessions[code]?.[0]||null}
+
+function calcSessionVolume(session){
+  let total = 0;
+  (session.items || []).forEach(it => {
+    const plank = (it.name || '').toLowerCase().includes('plank');
+    if(plank) return;
+    if(Array.isArray(it.sets)){
+      it.sets.forEach(s => {
+        const w = Number(s.weight) || 0;
+        const r = Number(s.reps) || 0;
+        total += w * r;
+      });
+    } else {
+      const w = Number(it.weight) || 0;
+      const r = Number(it.reps) || 0;
+      total += w * r;
+    }
+  });
+  return Math.round(total);
+}
 
 function home(){
  current=null; stopTimer();
  const count=Object.values(db.sessions).reduce((a,b)=>a+b.length,0);
  document.getElementById('view').innerHTML=`
- <section class="hero"><div class="eyebrow">TWÓJ PLAN TRENINGOWY</div><h1>Gotowy na trening?</h1><p>Wybierz plan i zapisuj wyniki serii bezpośrednio na telefonie.</p></section>
+ <section class="hero"><div class="eyebrow">TWÓJ PLAN TRENINGOWY</div><h1>Gotowy na trening?</h1><p>Wybierz plan, zapisuj serie oraz cardio i śledź swój wykres progresu.</p></section>
  <div class="row section"><h2>Wybierz trening</h2><span class="tag">${count} zapisanych</span></div>
  <div class="grid">${['A','B','C','D'].map(k=>`<button class="workout" onclick="start('${k}')"><div class="letter">${k}</div><b>Trening ${k}</b><small>${db.plans[k].length} ćwiczeń</small><small>${latest(k)?'Ostatnio: '+fmt(latest(k).date):'Jeszcze bez zapisów'}</small></button>`).join('')}</div>
  <div class="section"><h2>Twoje narzędzia</h2><div class="grid">
- <button class="workout" onclick="historyView()"><div class="letter">↗</div><b>Historia</b><small>Wyniki i progres</small></button>
+ <button class="workout" onclick="progressView()"><div class="letter">📈</div><b>Wykres progresu</b><small>Tonaż i cardio A–D</small></button>
+ <button class="workout" onclick="historyView()"><div class="letter">↗</div><b>Historia</b><small>Wszystkie zapisy</small></button>
  <button class="workout" onclick="timerView()"><div class="letter">◷</div><b>Stoper przerw</b><small>Odliczanie odpoczynku</small></button>
  <button class="workout" onclick="weightView()"><div class="letter">⚖</div><b>Waga ciała</b><small>Pomiary w czasie</small></button>
- <button class="workout" onclick="backupView()"><div class="letter">⚙</div><b>Plany i kopia</b><small>Edycja ćwiczeń i dane</small></button>
  <button class="workout full" onclick="motivationView()"><div><b>MOTYWACJA</b><small>Zastrzyk energii przed serią</small></div><div class="letter">▶</div></button>
  </div></div>
- <p class="notice">Dane są przechowywane lokalnie w tej przeglądarce na tym telefonie. Regularnie eksportuj kopię zapasową.</p>`;
+ <p class="notice">Dane są przechowywane lokalnie w tej przeglądarce na tym telefonie. W ustawieniach (⚙) wyeksportujesz kopię zapasową.</p>`;
+}
+
+function setChartMetric(m){
+  chartMetric = m;
+  progressView();
+}
+
+function progressView(){
+ current=null; stopTimer();
+ let all=[];
+ ['A','B','C','D'].forEach(k=>db.sessions[k].forEach(s=>all.push({...s, code:k, volume:calcSessionVolume(s), cardioVal:Number(s.cardio)||0})));
+ all.sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+ const totalVolume = all.reduce((sum,s)=>sum+s.volume,0);
+ const totalCardio = all.reduce((sum,s)=>sum+s.cardioVal,0);
+
+ let points = [];
+ let unit = '';
+ let color = '#a3e635';
+ let title = '';
+
+ if(chartMetric === 'volume'){
+   points = all.map(s=>({label: fmtShort(s.date), code: s.code, val: s.volume}));
+   unit = ' kg';
+   color = '#a3e635';
+   title = 'Suma podniesionych kilogramów (tonaż) na trening';
+ } else if(chartMetric === 'cardio'){
+   points = all.map(s=>({label: fmtShort(s.date), code: s.code, val: s.cardioVal}));
+   unit = ' min';
+   color = '#38bdf8';
+   title = 'Czas cardio po każdym treningu (minuty)';
+ } else {
+   const bwSorted = [...db.bodyweight].sort((a,b)=>new Date(a.date)-new Date(b.date));
+   points = bwSorted.map(b=>({label: fmtShort(b.date), code: '', val: Number(b.weight)||0}));
+   unit = ' kg';
+   color = '#f59e0b';
+   title = 'Zmiana wagi ciała w czasie';
+ }
+
+ let chartHtml = '<p class="muted" style="padding:18px 0;text-align:center">Brak danych do narysowania wykresu. Zakończ swój pierwszy trening!</p>';
+ if(points.length > 0){
+   const padL = 28, padR = 28, padT = 32, padB = 38;
+   const stepX = 58;
+   const w = Math.max(310, padL + padR + (points.length - 1) * stepX);
+   const h = 210;
+   const vals = points.map(p=>p.val);
+   const minV = Math.min(...vals);
+   const maxV = Math.max(...vals);
+   const span = (maxV - minV) || (maxV || 1);
+
+   const coords = points.map((p, idx) => {
+     const x = points.length === 1 ? w / 2 : padL + idx * stepX;
+     const norm = (maxV === minV) ? 0.5 : (p.val - minV) / span;
+     const y = (h - padB) - norm * (h - padT - padB);
+     return {...p, x, y};
+   });
+
+   const poly = coords.map(c=>`${c.x},${c.y}`).join(' ');
+   chartHtml = `
+   <div class="chart-scroll">
+     <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">
+       <line x1="12" y1="${h-padB}" x2="${w-12}" y2="${h-padB}" stroke="#2b3441" stroke-width="1"/>
+       ${coords.length > 1 ? `<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ''}
+       ${coords.map(c=>`
+         <circle cx="${c.x}" cy="${c.y}" r="5" fill="#0d1015" stroke="${color}" stroke-width="3"/>
+         <text x="${c.x}" y="${c.y - 11}" fill="#f3f5f7" font-size="11" font-weight="700" text-anchor="middle">${c.val}</text>
+         ${c.code ? `<text x="${c.x}" y="${h - 20}" fill="${color}" font-size="11" font-weight="800" text-anchor="middle">${c.code}</text>` : ''}
+         <text x="${c.x}" y="${h - 6}" fill="#9ba7b5" font-size="10" text-anchor="middle">${c.label}</text>
+       `).join('')}
+     </svg>
+   </div>`;
+ }
+
+ document.getElementById('view').innerHTML=`
+ <button class="secondary back" onclick="home()">← Wróć</button>
+ <div class="eyebrow">ANALIZA WYNIKÓW</div>
+ <h1>Wykres progresu</h1>
+ <p class="muted">Wspólne zestawienie wszystkich treningów A, B, C i D.</p>
+ <div class="tabs">
+   <button class="${chartMetric==='volume'?'active':''}" onclick="setChartMetric('volume')">Tonaż (kg)</button>
+   <button class="${chartMetric==='cardio'?'active':''}" onclick="setChartMetric('cardio')">Cardio (min)</button>
+   <button class="${chartMetric==='weight'?'active':''}" onclick="setChartMetric('weight')">Waga (kg)</button>
+ </div>
+ <div class="card">
+   <div class="eyebrow">${title.toUpperCase()} (${unit.trim()})</div>
+   ${chartHtml}
+ </div>
+ <div class="stats-grid">
+   <div class="stat-box"><b>${all.length}</b><span>Treningów</span></div>
+   <div class="stat-box"><b>${totalVolume.toLocaleString('pl-PL')} kg</b><span>Łączny tonaż</span></div>
+   <div class="stat-box"><b>${totalCardio} min</b><span>Łączne cardio</span></div>
+ </div>
+ ${all.length ? `
+ <div class="section">
+   <h2>Ostatnie sesje na wykresie</h2>
+   ${[...all].reverse().slice(0,10).map(s=>`
+     <div class="historyitem row">
+       <div>
+         <strong>Trening ${s.code} <span class="muted" style="font-weight:400">(${fmt(s.date)})</span></strong>
+         <div class="notice" style="margin-top:2px">Tonaż: <b>${s.volume} kg</b> • Cardio: <b>${s.cardioVal} min</b>${s.bodyweight?` • Waga: <b>${s.bodyweight} kg</b>`:''}</div>
+       </div>
+     </div>
+   `).join('')}
+ </div>` : ''}`;
 }
 
 function motivationView(){
  current=null; stopTimer();
  const ytId = 'xR-E2pwgFJo';
- const embedUrl = ['https://', 'www.youtube.com', '/embed/', ytId, '?rel=0&playsinline=1'].join('');
- const watchUrl = ['https://', 'www.youtube.com', '/watch?v=', ytId].join('');
+ const embedUrl = ['https://', 'youtube.com', '/embed/', ytId, '?rel=0&playsinline=1'].join('');
+ const watchUrl = ['https://', 'youtube.com', '/watch?v=', ytId].join('');
  document.getElementById('view').innerHTML=`
  <button class="secondary back" onclick="home()">← Wróć</button>
  <div class="eyebrow">NASTAWIENIE</div>
@@ -107,7 +237,6 @@ function motivationView(){
  </a>
  <p class="notice">Odtworzenie wideo wymaga połączenia z internetem.</p>`;
 }
-
 
 function start(code){
  current=code; const prev=latest(code); draft={};
@@ -194,9 +323,14 @@ function renderWorkout(){
      ${old?`<p class="notice">Poprzednio: ${esc(formatPrev(old, plank))}</p>`:''}
    </article>`;
  }).join('')}
+ <div class="card">
+   <div class="eyebrow">CARDIO PO TRENINGU</div>
+   <div class="field"><label>Czas trwania cardio (minuty) – opcjonalnie</label><input id="sessionCardio" type="number" inputmode="numeric" min="0" step="1" placeholder="np. 20" value="${prev?.cardio ?? ''}"></div>
+   ${prev?.cardio ? `<p class="notice">Poprzednio cardio: ${prev.cardio} min</p>` : ''}
+ </div>
  <div class="card"><div class="eyebrow">WAGA CIAŁA</div><div class="field"><label>Waga (kg) – opcjonalnie</label><input id="sessionWeight" type="number" inputmode="decimal" step="0.1" placeholder="np. 82.5"></div></div>
- <button class="primary" onclick="saveSession()">ZAPISZ TRENING</button>
- <p class="notice">Pola możesz zostawić puste, jeśli danej serii lub ćwiczenia nie wykonałeś.</p>`;
+ <button class="primary" onclick="saveSession()">ZAKOŃCZ I ZAPISZ TRENING</button>
+ <p class="notice">Po kliknięciu wyniki siłowe oraz cardio zostaną zsumowane i dodane do wykresu progresu.</p>`;
 }
 
 function saveSession(){
@@ -207,10 +341,22 @@ function saveSession(){
      reps: s.reps===''?'':Number(s.reps)
    }))
  }));
- const date=new Date().toISOString(), bw=document.getElementById('sessionWeight')?.value;
- db.sessions[current].unshift({id:Date.now(),date,items,bodyweight:bw?Number(bw):null});
- if(bw)db.bodyweight.unshift({date,weight:Number(bw)});
- persist();alert('Trening zapisany!');home();
+ const date=new Date().toISOString();
+ const bw=document.getElementById('sessionWeight')?.value;
+ const cardioVal=document.getElementById('sessionCardio')?.value;
+ const sessionObj={
+   id:Date.now(),
+   date,
+   items,
+   cardio: cardioVal!=='' && cardioVal!==undefined ? Number(cardioVal) : 0,
+   bodyweight: bw ? Number(bw) : null
+ };
+ db.sessions[current].unshift(sessionObj);
+ if(bw) db.bodyweight.unshift({date,weight:Number(bw)});
+ persist();
+ const vol = calcSessionVolume(sessionObj);
+ alert(`Trening zakończony i zapisany!\nTonaż: ${vol} kg | Cardio: ${sessionObj.cardio} min`);
+ progressView();
 }
 
 function historyView(){
@@ -223,7 +369,7 @@ function historyView(){
    const plank = it.name.toLowerCase().includes('plank');
    return `<div class="notice"><b>${esc(it.name)}:</b> ${esc(formatPrev(it, plank))}</div>`;
  }).join('')}
- ${s.bodyweight?`<p class="notice">Waga ciała: ${s.bodyweight} kg</p>`:''}
+ <div class="notice"><b>Podsumowanie:</b> Tonaż ${calcSessionVolume(s)} kg${s.cardio?` • Cardio: ${s.cardio} min`:''}${s.bodyweight?` • Waga: ${s.bodyweight} kg`:''}</div>
  <button class="secondary danger" style="margin-top:10px" onclick="deleteSession('${s.code}',${s.id})">Usuń zapis</button></div>`).join(''):'<div class="card muted">Nie masz jeszcze zapisanych treningów.</div>'}`;
 }
 
