@@ -17,10 +17,13 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:13px}
 .edit-mini{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:13px;color:var(--muted);flex-shrink:0}
 .edit-mini:active{border-color:var(--green);color:var(--green)}
-.set-row{display:grid;grid-template-columns:64px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.set-row{display:grid;grid-template-columns:58px 1fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}
 .set-label{font-size:13px;font-weight:700;color:var(--muted)}
-.set-head{display:grid;grid-template-columns:64px 1fr 1fr;gap:8px;margin-bottom:6px;font-size:11px;color:var(--muted);letter-spacing:.5px}
+.set-head{display:grid;grid-template-columns:58px 1fr 1fr 36px;gap:8px;margin-bottom:6px;font-size:11px;color:var(--muted);letter-spacing:.5px}
 .set-input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:10px 11px;color:var(--txt);outline:none}.set-input:focus{border-color:var(--green)}
+.set-del{background:var(--panel2);border:1px solid var(--line);border-radius:10px;height:40px;color:var(--red);font-size:14px;display:flex;align-items:center;justify-content:center}
+.set-del:disabled{opacity:.3;cursor:default}
+.add-set-btn{width:100%;background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:9px;font-size:13px;font-weight:700;color:var(--green);margin-top:4px}
 .field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--txt);outline:none}.field input:focus{border-color:var(--green)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--green2);color:var(--green);padding:6px 9px;border-radius:20px;font-weight:800;white-space:nowrap}
 .primary{width:100%;background:var(--green);color:#12170c;font-weight:900;border-radius:14px;padding:16px;margin-top:12px}.secondary{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.danger{color:var(--red)}.back{margin-bottom:18px}.section{margin:22px 0}.historyitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0}.historyitem strong{display:block;margin-bottom:5px}
@@ -41,7 +44,7 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 <script>
 const DEFAULT_PLANS = {"A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"], "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"], "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"], "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]};
 const KEY='gymTrackerData_v2';
-const SETS_COUNT = 4;
+const DEFAULT_SETS = 4;
 let db=load(), current=null, draft={}, timerInterval=null, timerLeft=90, editPlanTab='A';
 
 function cloneDefaultPlans(){
@@ -67,7 +70,7 @@ function home(){
  current=null; stopTimer();
  const count=Object.values(db.sessions).reduce((a,b)=>a+b.length,0);
  document.getElementById('view').innerHTML=`
- <section class="hero"><div class="eyebrow">TWÓJ PLAN TRENINGOWY</div><h1>Gotowy na trening?</h1><p>Wybierz plan i zapisuj wyniki z 4 serii bezpośrednio na telefonie.</p></section>
+ <section class="hero"><div class="eyebrow">TWÓJ PLAN TRENINGOWY</div><h1>Gotowy na trening?</h1><p>Wybierz plan i zapisuj wyniki serii bezpośrednio na telefonie.</p></section>
  <div class="row section"><h2>Wybierz trening</h2><span class="tag">${count} zapisanych</span></div>
  <div class="grid">${['A','B','C','D'].map(k=>`<button class="workout" onclick="start('${k}')"><div class="letter">${k}</div><b>Trening ${k}</b><small>${db.plans[k].length} ćwiczeń</small><small>${latest(k)?'Ostatnio: '+fmt(latest(k).date):'Jeszcze bez zapisów'}</small></button>`).join('')}</div>
  <div class="section"><h2>Twoje narzędzia</h2><div class="grid">
@@ -83,19 +86,34 @@ function start(code){
  current=code; const prev=latest(code); draft={};
  db.plans[code].forEach((name,i)=>{
    const p = prev?.items?.[i];
-   if(p && Array.isArray(p.sets)){
-     draft[i] = Array.from({length:SETS_COUNT}, (_,s)=>({
-       weight: p.sets[s]?.weight ?? '',
-       reps: p.sets[s]?.reps ?? ''
+   if(p && Array.isArray(p.sets) && p.sets.length > 0){
+     draft[i] = p.sets.map(s=>({
+       weight: s?.weight ?? '',
+       reps: s?.reps ?? ''
      }));
    } else {
-     draft[i] = Array.from({length:SETS_COUNT}, ()=>({
+     draft[i] = Array.from({length:DEFAULT_SETS}, ()=>({
        weight: p?.weight ?? '',
        reps: p?.reps ?? ''
      }));
    }
  });
  renderWorkout();
+}
+
+function addSet(exIdx){
+  const lastSet = draft[exIdx][draft[exIdx].length - 1];
+  draft[exIdx].push({
+    weight: lastSet ? lastSet.weight : '',
+    reps: lastSet ? lastSet.reps : ''
+  });
+  renderWorkout();
+}
+
+function removeSet(exIdx, setIdx){
+  if(draft[exIdx].length <= 1) return;
+  draft[exIdx].splice(setIdx, 1);
+  renderWorkout();
 }
 
 function editExerciseInline(idx){
@@ -129,20 +147,23 @@ function renderWorkout(){
  ${db.plans[code].map((name,i)=>{
    const plank=name.toLowerCase().includes('plank');
    const old=prev?.items?.[i];
+   const sets=draft[i];
    return `<article class="card">
      <div class="ex-head">
        <div class="exercise">${i+1}. ${esc(name)}</div>
        ${plank?'<span class="tag">CZAS</span>':''}
        <button class="edit-mini" onclick="editExerciseInline(${i})" title="Zmień nazwę ćwiczenia">✎ Zmień</button>
      </div>
-     <div class="set-head"><span>SERIA</span><span>${plank?'CZAS (SEK.)':'CIĘŻAR (KG)'}</span><span>${plank?'—':'POWTÓRZENIA'}</span></div>
-     ${Array.from({length:SETS_COUNT}, (_,s)=>`
+     <div class="set-head"><span>SERIA</span><span>${plank?'CZAS (SEK.)':'CIĘŻAR (KG)'}</span><span>${plank?'—':'POWTÓRZENIA'}</span><span></span></div>
+     ${sets.map((s,sIdx)=>`
        <div class="set-row">
-         <span class="set-label">Seria ${s+1}</span>
-         <input class="set-input" inputmode="decimal" type="number" min="0" step="any" placeholder="${plank?'np. 60':'kg'}" value="${esc(draft[i][s].weight)}" oninput="draft[${i}][${s}].weight=this.value">
-         <input class="set-input" ${plank?'disabled':''} inputmode="numeric" type="number" min="0" step="1" placeholder="${plank?'—':'powt.'}" value="${esc(draft[i][s].reps)}" oninput="draft[${i}][${s}].reps=this.value">
+         <span class="set-label">Seria ${sIdx+1}</span>
+         <input class="set-input" inputmode="decimal" type="number" min="0" step="any" placeholder="${plank?'np. 60':'kg'}" value="${esc(s.weight)}" oninput="draft[${i}][${sIdx}].weight=this.value">
+         <input class="set-input" ${plank?'disabled':''} inputmode="numeric" type="number" min="0" step="1" placeholder="${plank?'—':'powt.'}" value="${esc(s.reps)}" oninput="draft[${i}][${sIdx}].reps=this.value">
+         <button class="set-del" ${sets.length<=1?'disabled':''} onclick="removeSet(${i},${sIdx})" title="Usuń serię">✕</button>
        </div>
      `).join('')}
+     <button class="add-set-btn" onclick="addSet(${i})">+ Dodaj serię</button>
      ${old?`<p class="notice">Poprzednio: ${esc(formatPrev(old, plank))}</p>`:''}
    </article>`;
  }).join('')}
