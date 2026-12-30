@@ -26,7 +26,7 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .phase-btn.active-bulk b{color:var(--green)}
 .phase-btn.active-cut{border-color:var(--blue);background:#132638}
 .phase-btn.active-cut b{color:var(--blue)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px;display:flex;flex-direction:column;justify-content:space-between}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:20px;font-weight:900;color:var(--green);line-height:1.1;word-break:break-word}.workout small{display:block;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px;display:flex;flex-direction:column;justify-content:space-between}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:18px;font-weight:900;color:var(--green);line-height:1.1;word-break:break-word}.workout small{display:block;color:var(--muted);margin-top:5px}
 .workout.add-new{border:1px dashed var(--green);background:linear-gradient(135deg,#182216,#151a22);align-items:center;justify-content:center;text-align:center}
 .workout.full{grid-column:1 / -1;min-height:auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;border-color:var(--green2);background:linear-gradient(135deg,#1b2419,#171c24)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.exercise{font-weight:750;line-height:1.3;flex:1}
@@ -452,7 +452,7 @@ function home(){
   );
 
   const tools = tag('div', 'class="grid"',
-    tag('button', 'class="workout" onclick="progressView()"', tag('div', 'class="letter"', '📈') + tag('b', '', 'Progress Chart') + tag('small', '', 'Volume & cardio')) +
+    tag('button', 'class="workout" onclick="progressView()"', tag('div', 'class="letter"', '📈') + tag('b', '', 'Level & EXP') + tag('small', '', 'RPG System • LVL')) +
     tag('button', 'class="workout" onclick="historyView()"', tag('div', 'class="letter"', '↗') + tag('b', '', 'History & Analysis') + tag('small', '', 'Workout comparisons')) +
     tag('button', 'class="workout" onclick="timerView()"', tag('div', 'class="letter"', '◷') + tag('b', '', 'Rest Timer') + tag('small', '', 'Countdown between sets')) +
     tag('button', 'class="workout" onclick="weightView()"', tag('div', 'class="letter"', '⚖') + tag('b', '', 'Bodyweight') + tag('small', '', 'Weight log over time')) +
@@ -505,57 +505,7 @@ function setChartMetric(m){ chartMetric = m; progressView(); }
 
 function progressView(){
   currentPlanId = null; stopTimer();
-  const all = db.logs.slice().sort(function(a, b){ return new Date(a.date) - new Date(b.date); }).map(function(s){
-    return {id: s.id, date: s.date, code: (s.planName || 'W').slice(0, 6), volume: calcSessionVolume(s), cardioVal: Number(s.cardio) || 0};
-  });
-  const totalVolume = all.reduce(function(sum, s){ return sum + s.volume; }, 0);
-  const totalCardio = all.reduce(function(sum, s){ return sum + s.cardioVal; }, 0);
-
-  let points = chartMetric === 'volume' ? all.map(function(s){ return {label: fmtShort(s.date), code: s.code, val: s.volume}; }) :
-    (chartMetric === 'cardio' ? all.map(function(s){ return {label: fmtShort(s.date), code: s.code, val: s.cardioVal}; }) :
-    db.bodyweight.slice().sort(function(a, b){ return new Date(a.date) - new Date(b.date); }).map(function(b){ return {label: fmtShort(b.date), code: '', val: Number(b.weight) || 0}; }));
-
-  const unit = chartMetric === 'cardio' ? 'min' : 'kg';
-  const color = chartMetric === 'volume' ? '#a3e635' : (chartMetric === 'cardio' ? '#38bdf8' : '#f59e0b');
-  const title = chartMetric === 'volume' ? 'WEIGHTED EXERCISE VOLUME' : (chartMetric === 'cardio' ? 'CARDIO DURATION (MIN)' : 'BODYWEIGHT (KG)');
-
-  let chartHtml = tag('p', 'class="muted" style="padding:18px 0;text-align:center"', 'No data to plot yet.');
-  if(points.length > 0){
-    const padL = 28, padR = 28, padT = 32, padB = 38, stepX = 64, h = 210;
-    const w = Math.max(310, padL + padR + (points.length - 1) * stepX);
-    const vals = points.map(function(p){ return p.val; });
-    const minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals), span = (maxV - minV) || (maxV || 1);
-    const coords = points.map(function(p, idx){
-      return {label: p.label, code: p.code, val: p.val, x: points.length === 1 ? w / 2 : padL + idx * stepX, y: (h - padB) - ((maxV === minV ? 0.5 : (p.val - minV) / span) * (h - padT - padB))};
-    });
-    const poly = coords.map(function(c){ return c.x + ',' + c.y; }).join(' ');
-    const dots = coords.map(function(c){
-      return voidTag('circle', 'cx="' + c.x + '" cy="' + c.y + '" r="5" fill="#0d1015" stroke="' + color + '" stroke-width="3"') +
-        tag('text', 'x="' + c.x + '" y="' + (c.y - 11) + '" fill="#f3f5f7" font-size="11" font-weight="700" text-anchor="middle"', String(c.val)) +
-        (c.code ? tag('text', 'x="' + c.x + '" y="' + (h - 20) + '" fill="' + color + '" font-size="10" font-weight="800" text-anchor="middle"', esc(c.code)) : '') +
-        tag('text', 'x="' + c.x + '" y="' + (h - 6) + '" fill="#9ba7b5" font-size="10" text-anchor="middle"', c.label);
-    }).join('');
-    const svg = tag('svg', 'width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block"',
-      voidTag('line', 'x1="12" y1="' + (h - padB) + '" x2="' + (w - 12) + '" y2="' + (h - padB) + '" stroke="#2b3441" stroke-width="1"') +
-      (coords.length > 1 ? voidTag('polyline', 'fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round" points="' + poly + '"') : '') + dots
-    );
-    chartHtml = tag('div', 'class="chart-scroll"', svg);
-  }
-
-  document.getElementById('view').innerHTML =
-    tag('button', 'class="secondary back" onclick="home()"', '← Back') +
-    tag('div', 'class="eyebrow"', 'PERFORMANCE ANALYTICS') + tag('h1', '', 'Progress Chart') +
-    tag('div', 'class="tabs"',
-      tag('button', 'class="' + (chartMetric === 'volume' ? 'active' : '') + '" onclick="setChartMetric(\'volume\')"', 'Volume (kg)') +
-      tag('button', 'class="' + (chartMetric === 'cardio' ? 'active' : '') + '" onclick="setChartMetric(\'cardio\')"', 'Cardio (min)') +
-      tag('button', 'class="' + (chartMetric === 'weight' ? 'active' : '') + '" onclick="setChartMetric(\'weight\')"', 'Weight (kg)')
-    ) +
-    tag('div', 'class="card"', tag('div', 'class="eyebrow"', title + ' (' + unit + ')') + chartHtml) +
-    tag('div', 'class="stats-grid"',
-      tag('div', 'class="stat-box"', tag('b', '', String(all.length)) + tag('span', '', 'Workouts')) +
-      tag('div', 'class="stat-box"', tag('b', '', totalVolume.toLocaleString('en-US') + ' kg') + tag('span', '', 'Total Volume')) +
-      tag('div', 'class="stat-box"', tag('b', '', totalCardio + ' min') + tag('span', '', 'Total Cardio'))
-    );
+  window.GymCoach.renderLevelView({ db: db, isEn: true, tag: tag, esc: esc, fmt: fmt });
 }
 
 function motivationView(){
