@@ -9,6 +9,7 @@
 <script>document.write('<scr'+'ipt src="' + ['https://', 'cdn.jsdelivr.net', '/npm/@supabase/supabase-js@2'].join('') + '"><\/scr'+'ipt>');</script>
 <script src="exercises-pl.js"></script>
 <script src="picker.js"></script>
+<script src="coach.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777;--blue:#38bdf8;--amber:#f59e0b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -453,6 +454,7 @@ function home(){
     tag('button', 'class="workout" onclick="historyView()"', tag('div', 'class="letter"', '↗') + tag('b', '', 'Historia i analiza') + tag('small', '', 'Porównania treningów')) +
     tag('button', 'class="workout" onclick="timerView()"', tag('div', 'class="letter"', '◷') + tag('b', '', 'Stoper przerw') + tag('small', '', 'Odliczanie odpoczynku')) +
     tag('button', 'class="workout" onclick="weightView()"', tag('div', 'class="letter"', '⚖') + tag('b', '', 'Waga ciała') + tag('small', '', 'Pomiary w czasie')) +
+    tag('button', 'class="workout" onclick="calorieView()"', tag('div', 'class="letter"', '🔥') + tag('b', '', 'Kalkulator kcal') + tag('small', '', 'Kalorie i korekta z wagi')) +
     tag('button', 'class="workout full" onclick="motivationView()"', tag('div', '', tag('b', '', 'MOTYWACJA') + tag('small', '', 'Zastrzyk energii przed serią')) + tag('div', 'class="letter"', '▶'))
   );
 
@@ -461,6 +463,11 @@ function home(){
     tag('div', 'class="row section"', tag('h2', '', 'Twoje plany treningowe') + tag('span', 'class="tag"', count + ' zapisanych')) +
     tag('div', 'class="grid"', wCards + addPlanCard) +
     tag('div', 'class="section"', tag('h2', '', 'Twoje narzędzia') + tools);
+}
+  
+function calorieView(){
+  currentPlanId = null; stopTimer();
+  window.GymCoach.renderCalorieTool({ db: db, isEn: false, tag: tag, voidTag: voidTag, persist: persist, home: home });
 }
 
 function analysisView(logId){
@@ -471,7 +478,7 @@ function analysisView(logId){
   const prevSession = db.logs.slice(idx + 1).find(function(s){
     return s.planId === sessionObj.planId || s.planName === sessionObj.planName;
   }) || null;
-  const report = analyzeWorkout(sessionObj, prevSession);
+  const report = window.GymCoach ? window.GymCoach.analyzeSessionAdvanced(sessionObj, db.logs, db, false) : analyzeWorkout(sessionObj, prevSession);
   const isCut = report.phase === 'cut';
 
   const notesHtml = report.exNotes.length ? report.exNotes.map(function(n){
