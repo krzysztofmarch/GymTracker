@@ -33,15 +33,22 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:13px}
 .ex-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
 .edit-mini{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--muted);flex-shrink:0}
-.set-row{display:grid;grid-template-columns:58px 1fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}
-.set-row.single{grid-template-columns:58px 1fr 36px}
+.set-row{display:grid;grid-template-columns:52px 1fr 1fr 38px 34px;gap:6px;align-items:center;margin-bottom:8px;padding:3px 4px;border-radius:11px}
+.set-row.single{grid-template-columns:52px 1fr 38px 34px}
+.set-row.done{background:#182616}
+.set-row.done .set-label{color:var(--green)}
 .set-label{font-size:13px;font-weight:700;color:var(--muted)}
-.set-head{display:grid;grid-template-columns:58px 1fr 1fr 36px;gap:8px;margin-bottom:6px;font-size:11px;color:var(--muted);letter-spacing:.5px}
-.set-head.single{grid-template-columns:58px 1fr 36px}
-.set-input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:10px 11px;color:var(--txt);outline:none}.set-input:focus{border-color:var(--green)}
+.set-head{display:grid;grid-template-columns:52px 1fr 1fr 38px 34px;gap:6px;margin-bottom:6px;font-size:11px;color:var(--muted);letter-spacing:.5px;padding:0 4px}
+.set-head.single{grid-template-columns:52px 1fr 38px 34px}
+.set-input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:10px 9px;color:var(--txt);outline:none}.set-input:focus{border-color:var(--green)}
+.set-chk{background:var(--panel2);border:1px solid var(--line);border-radius:10px;height:40px;color:var(--muted);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+.set-chk.checked{background:var(--green);border-color:var(--green);color:#12170c}
 .set-del{background:var(--panel2);border:1px solid var(--line);border-radius:10px;height:40px;color:var(--red);font-size:14px;display:flex;align-items:center;justify-content:center}
 .set-del:disabled{opacity:.3;cursor:default}
 .add-set-btn{width:100%;background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:9px;font-size:13px;font-weight:700;color:var(--green);margin-top:4px}
+.rest-bar{position:sticky;top:8px;z-index:50;background:linear-gradient(135deg,#1d2b18,#151c24);border:1px solid var(--green);border-radius:14px;padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.rest-bar.hidden{display:none}
+.rest-time{font-size:22px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums}
 .field{margin-bottom:10px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input{width:100%;background:#0e131a;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--txt);outline:none}.field input:focus{border-color:var(--green)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--green2);color:var(--green);padding:6px 9px;border-radius:20px;font-weight:800;white-space:nowrap}
 .tag.blue{background:#132638;color:var(--blue)}
@@ -324,15 +331,22 @@ function analyzeWorkout(sessionObj, prevSession){
     'Pick 1-2 exercises where you matched today numbers and push for +1 rep next time.';
   return {phase: phase, headline: headline, summary: summary, exNotes: exNotes, coachTip: coachTip};
 }
+  
 function openPlanEditor(planId){
   currentPlanId = null; stopTimer();
   if(planId){
     const existing = getPlan(planId);
     if(!existing) return home();
-    planBuilder = {id: existing.id, name: existing.name, items: existing.items.slice()};
+    planBuilder = {id: existing.id, name: existing.name, restSec: existing.restSec || 90, items: existing.items.slice()};
   } else {
-    planBuilder = {id: null, name: '', items: []};
+    planBuilder = {id: null, name: '', restSec: 90, items: []};
   }
+  renderPlanEditor();
+}
+  
+function setBuilderRest(sec){
+  planBuilder.name = document.getElementById('builderNameInput') ? document.getElementById('builderNameInput').value : planBuilder.name;
+  planBuilder.restSec = sec;
   renderPlanEditor();
 }
 
@@ -370,9 +384,13 @@ function savePlanBuilder(){
   if(!planBuilder.items.length) return alert('Add at least one exercise to this plan.');
   if(planBuilder.id){
     const idx = db.customPlans.findIndex(function(p){ return p.id === planBuilder.id; });
-    if(idx !== -1){ db.customPlans[idx].name = nameVal; db.customPlans[idx].items = planBuilder.items.slice(); }
+    if(idx !== -1){
+      db.customPlans[idx].name = nameVal;
+      db.customPlans[idx].restSec = planBuilder.restSec || 90;
+      db.customPlans[idx].items = planBuilder.items.slice();
+    }
   } else {
-    db.customPlans.push({id: 'plan_' + Date.now(), name: nameVal, items: planBuilder.items.slice()});
+    db.customPlans.push({id: 'plan_' + Date.now(), name: nameVal, restSec: planBuilder.restSec || 90, items: planBuilder.items.slice()});
   }
   persist();
   home();
@@ -391,6 +409,10 @@ function deletePlanById(planId){
 function renderPlanEditor(){
   const isEdit = Boolean(planBuilder.id);
   const nameIn = voidTag('input', 'id="builderNameInput" type="text" placeholder="e.g. Push, Pull, Full Body A, Legs..." value="' + esc(planBuilder.name) + '" oninput="planBuilder.name=this.value"');
+  const restTabs = [60, 90, 120].map(function(sec){
+    return tag('button', 'class="' + ((planBuilder.restSec || 90) === sec ? 'active' : '') + '" onclick="setBuilderRest(' + sec + ')"', sec + ' s');
+  }).join('');
+
   const exListHtml = planBuilder.items.length ? planBuilder.items.map(function(ex, i){
     return tag('div', 'class="plan-row"',
       tag('span', '', (i + 1) + '. ' + esc(ex)) +
@@ -405,7 +427,9 @@ function renderPlanEditor(){
     tag('h1', '', isEdit ? 'Edit Plan' : 'New Workout Plan') +
     tag('div', 'class="card"',
       tag('div', 'class="field"', tag('label', '', '1. Workout plan name') + nameIn) +
-      tag('div', 'class="eyebrow" style="margin-top:14px"', '2. EXERCISES IN PLAN (' + planBuilder.items.length + ')') +
+      tag('div', 'class="eyebrow" style="margin-top:12px"', '2. REST BETWEEN SETS') +
+      tag('div', 'class="tabs"', restTabs) +
+      tag('div', 'class="eyebrow" style="margin-top:14px"', '3. EXERCISES IN PLAN (' + planBuilder.items.length + ')') +
       exListHtml +
       tag('button', 'class="add-set-btn" style="margin-top:10px" onclick="builderAddExercise()"', '+ Add exercise from database or custom')
     ) +
@@ -414,7 +438,7 @@ function renderPlanEditor(){
 }
 
 function home(){
-  currentPlanId = null; stopTimer();
+  currentPlanId = null; stopTimer(); stopWorkoutRest();
   const count = db.logs.length;
   const isCut = db.phase === 'cut';
 
@@ -565,10 +589,143 @@ function formatPrev(item, modeOverride){
   return (item.weight || '-') + ' kg x ' + (item.reps || '-');
 }
 
+let workoutRestLeft = 0, workoutRestInterval = null;
+
+function startWorkoutRest(sec){
+  if(workoutRestInterval) clearInterval(workoutRestInterval);
+  workoutRestLeft = sec || 90;
+  updateWorkoutRestBar();
+  workoutRestInterval = setInterval(function(){
+    workoutRestLeft--;
+    updateWorkoutRestBar();
+    if(workoutRestLeft <= 0){
+      clearInterval(workoutRestInterval);
+      workoutRestInterval = null;
+      if(navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      alert('Rest time is over! Ready for the next set.');
+    }
+  }, 1000);
+}
+
+function stopWorkoutRest(){
+  if(workoutRestInterval){ clearInterval(workoutRestInterval); workoutRestInterval = null; }
+  workoutRestLeft = 0;
+  const bar = document.getElementById('restBarBox');
+  if(bar) bar.classList.add('hidden');
+}
+
+function updateWorkoutRestBar(){
+  const bar = document.getElementById('restBarBox');
+  const txt = document.getElementById('restBarTime');
+  if(!bar || !txt) return;
+  if(workoutRestLeft > 0){
+    bar.classList.remove('hidden');
+    txt.textContent = clock(workoutRestLeft);
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+function toggleSetDone(exIdx, setIdx){
+  const plan = getPlan(currentPlanId);
+  const s = draft[exIdx][setIdx];
+  s.done = !s.done;
+  if(s.done){
+    startWorkoutRest((plan && plan.restSec) || 90);
+  }
+  renderWorkout();
+}
+
+function uncheckAllSets(){
+  Object.keys(draft).forEach(function(k){
+    (draft[k] || []).forEach(function(s){ s.done = false; });
+  });
+  stopWorkoutRest();
+  renderWorkout();
+}
+
+let workoutRestLeft = 0, workoutRestInterval = null;
+
+function startWorkoutRest(sec){
+  if(workoutRestInterval) clearInterval(workoutRestInterval);
+  workoutRestLeft = sec || 90;
+  updateWorkoutRestBar();
+  workoutRestInterval = setInterval(function(){
+    workoutRestLeft--;
+    updateWorkoutRestBar();
+    if(workoutRestLeft <= 0){
+      clearInterval(workoutRestInterval);
+      workoutRestInterval = null;
+      if(navigator.vibrate) navigator.vibrate([300, 150, 300]);
+      alert('Rest time is over! Ready for the next set.');
+    }
+  }, 1000);
+}
+
+function stopWorkoutRest(){
+  if(workoutRestInterval){ clearInterval(workoutRestInterval); workoutRestInterval = null; }
+  workoutRestLeft = 0;
+  const bar = document.getElementById('restBarBox');
+  if(bar) bar.classList.add('hidden');
+}
+
+function updateWorkoutRestBar(){
+  const bar = document.getElementById('restBarBox');
+  const txt = document.getElementById('restBarTime');
+  if(!bar || !txt) return;
+  if(workoutRestLeft > 0){
+    bar.classList.remove('hidden');
+    txt.textContent = clock(workoutRestLeft);
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+function toggleSetDone(exIdx, setIdx){
+  const plan = getPlan(currentPlanId);
+  const s = draft[exIdx][setIdx];
+  s.done = !s.done;
+  if(s.done){
+    startWorkoutRest((plan && plan.restSec) || 90);
+  }
+  renderWorkout();
+}
+
+function uncheckAllSets(){
+  Object.keys(draft).forEach(function(k){
+    (draft[k] || []).forEach(function(s){ s.done = false; });
+  });
+  stopWorkoutRest();
+  renderWorkout();
+}
+
+function start(planId){
+  const plan = getPlan(planId);
+  if(!plan) return home();
+  currentPlanId = planId;
+  stopWorkoutRest();
+  const prev = latestForPlan(planId);
+  draft = {}; draftModes = {};
+  plan.items.forEach(function(name, i){
+    const p = prev && prev.items && prev.items[i];
+    draftModes[i] = (p && p.mode) || detectExerciseMode(name);
+    draft[i] = (p && Array.isArray(p.sets) && p.sets.length > 0)
+      ? p.sets.map(function(s){ return {weight: (s && s.weight !== undefined) ? s.weight : '', reps: (s && s.reps !== undefined) ? s.reps : '', done: false}; })
+      : Array.from({length: DEFAULT_SETS}, function(){ return {weight: (p && p.weight !== undefined) ? p.weight : '', reps: (p && p.reps !== undefined) ? p.reps : '', done: false}; });
+  });
+  renderWorkout();
+}
+function addSet(exIdx){ const l = draft[exIdx][draft[exIdx].length - 1]; draft[exIdx].push({weight: l ? l.weight : '', reps: l ? l.reps : '', done: false}); renderWorkout(); }
+
 function renderWorkout(){
   const plan = getPlan(currentPlanId);
   if(!plan) return home();
   const prev = latestForPlan(plan.id), isCut = db.phase === 'cut';
+  const restBar = tag('div', 'id="restBarBox" class="rest-bar' + (workoutRestLeft > 0 ? '' : ' hidden') + '"',
+    tag('div', '', tag('div', 'style="font-size:11px;font-weight:800;color:var(--muted)"', 'REST BETWEEN SETS') + tag('div', 'id="restBarTime" class="rest-time"', clock(workoutRestLeft))) +
+    tag('button', 'class="secondary" onclick="stopWorkoutRest()"', 'Stop ✕')
+  );
+
   const cardsHtml = plan.items.map(function(name, i){
     const mode = draftModes[i] || detectExerciseMode(name);
     const old = prev && prev.items && prev.items[i];
@@ -576,22 +733,23 @@ function renderWorkout(){
     const badgeCls = mode === 'time' ? 'tag amber' : (mode === 'reps' ? 'tag blue' : 'tag');
     const badgeTxt = mode === 'time' ? 'TIME ↻' : (mode === 'reps' ? 'REPS ONLY ↻' : 'WEIGHT ↻');
     const head = mode === 'weight'
-      ? tag('div', 'class="set-head"', tag('span', '', 'SET') + tag('span', '', 'WEIGHT (KG)') + tag('span', '', 'REPS') + tag('span', '', ''))
-      : tag('div', 'class="set-head single"', tag('span', '', 'SET') + tag('span', '', mode === 'time' ? 'TIME (SEC)' : 'REPS') + tag('span', '', ''));
+      ? tag('div', 'class="set-head"', tag('span', '', 'SET') + tag('span', '', 'WEIGHT') + tag('span', '', 'REPS') + tag('span', '', '') + tag('span', '', ''))
+      : tag('div', 'class="set-head single"', tag('span', '', 'SET') + tag('span', '', mode === 'time' ? 'TIME (SEC)' : 'REPS') + tag('span', '', '') + tag('span', '', ''));
 
     const rows = sets.map(function(s, sIdx){
       const dis = sets.length <= 1 ? 'disabled' : '';
+      const chkBtn = tag('button', 'class="set-chk' + (s.done ? ' checked' : '') + '" onclick="toggleSetDone(' + i + ',' + sIdx + ')"', '✓');
       const delBtn = tag('button', 'class="set-del" ' + dis + ' onclick="removeSet(' + i + ',' + sIdx + ')"', '✕');
       if(mode === 'weight'){
         const wIn = voidTag('input', 'class="set-input" inputmode="decimal" type="number" step="any" placeholder="kg" value="' + esc(s.weight) + '" oninput="draft[' + i + '][' + sIdx + '].weight=this.value"');
         const rIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="1" placeholder="reps" value="' + esc(s.reps) + '" oninput="draft[' + i + '][' + sIdx + '].reps=this.value"');
-        return tag('div', 'class="set-row"', tag('span', 'class="set-label"', 'Set ' + (sIdx + 1)) + wIn + rIn + delBtn);
+        return tag('div', 'class="set-row' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + wIn + rIn + chkBtn + delBtn);
       }
       const field = mode === 'time' ? 'weight' : 'reps';
       const val = mode === 'time' ? s.weight : s.reps;
       const ph = mode === 'time' ? 'e.g. 60' : 'e.g. 15';
       const sIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="any" placeholder="' + ph + '" value="' + esc(val) + '" oninput="draft[' + i + '][' + sIdx + '].' + field + '=this.value"');
-      return tag('div', 'class="set-row single"', tag('span', 'class="set-label"', 'Set ' + (sIdx + 1)) + sIn + delBtn);
+      return tag('div', 'class="set-row single' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + sIn + chkBtn + delBtn);
     }).join('');
 
     return tag('article', 'class="card"',
@@ -609,8 +767,10 @@ function renderWorkout(){
 
   document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Back') +
-    tag('div', 'class="row"', tag('div', '', tag('div', 'class="eyebrow"', 'WORKOUT PLAN') + tag('h1', '', esc(plan.name))) + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(db.phase))) +
+    restBar +
+    tag('div', 'class="row"', tag('div', '', tag('div', 'class="eyebrow"', 'REST: ' + (plan.restSec || 90) + ' S') + tag('h1', '', esc(plan.name))) + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(db.phase))) +
     tag('p', 'class="muted"', prev ? 'Previous session: ' + fmt(prev.date) : 'First logged session for this plan.') +
+    tag('button', 'class="secondary" style="width:100%;margin-bottom:8px;font-size:13px;font-weight:700" onclick="uncheckAllSets()"', '↺ Uncheck all sets') +
     cardsHtml +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'POST-WORKOUT CARDIO') + tag('div', 'class="field"', tag('label', '', 'Cardio duration (minutes) - optional') + cardioInput)) +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'BODYWEIGHT') + tag('div', 'class="field"', tag('label', '', 'Bodyweight (kg) - optional') + weightInput)) +
@@ -618,6 +778,7 @@ function renderWorkout(){
 }
 
 function saveSession(){
+  stopWorkoutRest();
   const plan = getPlan(currentPlanId);
   if(!plan) return;
   const items = plan.items.map(function(name, i){
