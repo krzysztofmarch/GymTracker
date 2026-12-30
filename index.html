@@ -705,6 +705,7 @@ function renderWorkout(){
 }
 
 function saveSession(){
+  stopWorkoutRest();
   const plan = getPlan(currentPlanId);
   if(!plan) return;
   const items = plan.items.map(function(name, i){
