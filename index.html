@@ -482,11 +482,15 @@ function home(){
     tag('button', 'class="workout full" onclick="motivationView()"', tag('div', '', tag('b', '', 'MOTYWACJA') + tag('small', '', 'Zastrzyk energii przed serią')) + tag('div', 'class="letter"', '▶'))
   );
 
-  document.getElementById('view').innerHTML =
+    document.getElementById('view').innerHTML =
     hero +
     tag('div', 'class="row section"', tag('h2', '', 'Twoje plany treningowe') + tag('span', 'class="tag"', count + ' zapisanych')) +
     tag('div', 'class="grid"', wCards + addPlanCard) +
-    tag('div', 'class="section"', tag('h2', '', 'Twoje narzędzia') + tools);
+    tag('div', 'class="section"', tag('h2', '', 'Twoje narzędzia') + tools) +
+    tag('div', 'style="margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center"',
+      tag('p', 'class="notice" style="margin:0 0 8px"', '☁ Tryb Online: Twoje plany i wyniki synchronizują się automatycznie z kontem w chmurze. Tryb Offline: aplikacja działa w pełni bez internetu na siłowni, a zapisane serie wyśle do chmury po odzyskaniu połączenia.') +
+      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof March. Wszelkie prawa zastrzeżone.')
+    );
 }
   
 function calorieView(){
