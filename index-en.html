@@ -96,8 +96,7 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 
 const KEY = 'gymTrackerData_v3';
 const DEFAULT_SETS = 4;
-let db = load(), currentPlanId = null, currentUser = null, offlineSkip = false, draft = {}, draftModes = {}, planBuilder = {id: null, name: '', restSec: 90, items: []}, timerInterval = null, timerLeft = 90, workoutRestLeft = 0, workoutRestInterval = null;
-
+let db = load(), currentPlanId = null, currentUser = null, offlineSkip = false, draft = {}, draftModes = {}, draftUnits = {}, planBuilder = {id: null, name: '', restSec: 90, items: []}, timerInterval = null, timerLeft = 90, timerEnd = 0, workoutRestEnd = 0, workoutRestInterval = null;
 function normalizeDb(raw){
   const data = raw && typeof raw === 'object' ? raw : {};
   if(!Array.isArray(data.customPlans)){
@@ -134,6 +133,8 @@ function normalizeDb(raw){
   if(!Array.isArray(data.bodyweight)) data.bodyweight = [];
   if(!data.phase) data.phase = 'bulk';
   if(!data.exModes) data.exModes = {};
+  if(!data.exUnits) data.exUnits = {};
+  if(!data.activeDrafts) data.activeDrafts = {};
   return data;
 }
 
@@ -144,6 +145,14 @@ function load(){
   }catch(e){}
   return normalizeDb(data);
 }
+
+function saveLocalOnly(){
+  if(currentPlanId){
+    db.activeDrafts[currentPlanId] = { sets: draft, modes: draftModes, units: draftUnits, updatedAt: Date.now() };
+  }
+  localStorage.setItem(KEY, JSON.stringify(db));
+}
+
 function setSyncBadge(text, isOk){
   const el = document.getElementById('syncStatus');
   if(!el) return;
@@ -239,7 +248,7 @@ function cycleExerciseMode(idx){
   const key = name.trim().toLowerCase();
   const cur = draftModes[idx] || detectExerciseMode(name);
   const next = cur === 'weight' ? 'reps' : (cur === 'reps' ? 'time' : 'weight');
-  draftModes[idx] = next; db.exModes[key] = next; persist(); renderWorkout();
+  draftModes[idx] = next; db.exModes[key] = next; saveLocalOnly(); renderWorkout();
 }
 function setPhase(p){ db.phase = p; persist(); if(currentPlanId) renderWorkout(); else home(); }
 function phaseLabel(p){ return p === 'cut' ? 'CUTTING' : 'BULKING'; }
@@ -400,14 +409,14 @@ function home(){
     tag('button', 'class="workout full" onclick="motivationView()"', tag('div', '', tag('b', '', 'MOTIVATION') + tag('small', '', 'Pre-set energy boost')) + tag('div', 'class="letter"', '▶'))
   );
 
-    document.getElementById('view').innerHTML =
+  document.getElementById('view').innerHTML =
     hero +
     tag('div', 'class="row section"', tag('h2', '', 'Your workout plans') + tag('span', 'class="tag"', count + ' logged')) +
     tag('div', 'class="grid"', wCards + addPlanCard) +
     tag('div', 'class="section"', tag('h2', '', 'Your tools') + tools) +
     tag('div', 'style="margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center"',
       tag('p', 'class="notice" style="margin:0 0 8px"', '☁ Online Mode: Your workout plans and progress sync automatically with your cloud account. Offline Mode: Works fully without internet at the gym and syncs your logs once you are back online.') +
-      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof Marchewczyński. All rights reserved.')
+      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof March. All rights reserved.')
     );
 }
 
@@ -458,26 +467,66 @@ function motivationView(){
     tag('div', 'class="card"', tag('div', 'class="video-wrap"', tag('iframe', 'src="' + embedUrl + '" title="Motivation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen', ''))) +
     tag('a', 'href="' + watchUrl + '" target="_blank" rel="noopener" style="text-decoration:none;display:block;margin-top:12px"', tag('button', 'class="secondary" style="width:100%"', 'Open directly in YouTube ↗'));
 }
+function playBeep(){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.25;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(function(){ osc.stop(); ctx.close(); }, 350);
+  }catch(e){}
+}
+
+function notifyRestFinished(msg){
+  playBeep();
+  if(navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  if('Notification' in window && Notification.permission === 'granted'){
+    try{
+      if('serviceWorker' in navigator && navigator.serviceWorker.controller){
+        navigator.serviceWorker.ready.then(function(reg){
+          reg.showNotification('Gym Tracker', { body: msg, tag: 'rest-timer', renotify: true });
+        });
+      } else {
+        new Notification('Gym Tracker', { body: msg });
+      }
+    }catch(e){}
+  }
+}
+
+function getWorkoutRestLeft(){
+  if(!workoutRestEnd) return 0;
+  return Math.max(0, Math.ceil((workoutRestEnd - Date.now()) / 1000));
+}
 
 function startWorkoutRest(sec){
+  if('Notification' in window && Notification.permission === 'default'){
+    Notification.requestPermission().catch(function(){});
+  }
   if(workoutRestInterval) clearInterval(workoutRestInterval);
-  workoutRestLeft = sec || 90;
+  workoutRestEnd = Date.now() + ((sec || 90) * 1000);
   updateWorkoutRestBar();
   workoutRestInterval = setInterval(function(){
-    workoutRestLeft--;
+    const left = getWorkoutRestLeft();
     updateWorkoutRestBar();
-    if(workoutRestLeft <= 0){
+    if(left <= 0){
       clearInterval(workoutRestInterval);
       workoutRestInterval = null;
-      if(navigator.vibrate) navigator.vibrate([300, 150, 300]);
-      alert('Rest time is over! Ready for the next set.');
+      workoutRestEnd = 0;
+      notifyRestFinished('Rest time is over! Ready for the next set.');
     }
-  }, 1000);
+  }, 500);
 }
 
 function stopWorkoutRest(){
   if(workoutRestInterval){ clearInterval(workoutRestInterval); workoutRestInterval = null; }
-  workoutRestLeft = 0;
+  workoutRestEnd = 0;
   const bar = document.getElementById('restBarBox');
   if(bar) bar.classList.add('hidden');
 }
@@ -486,19 +535,47 @@ function updateWorkoutRestBar(){
   const bar = document.getElementById('restBarBox');
   const txt = document.getElementById('restBarTime');
   if(!bar || !txt) return;
-  if(workoutRestLeft > 0){
+  const left = getWorkoutRestLeft();
+  if(left > 0){
     bar.classList.remove('hidden');
-    txt.textContent = clock(workoutRestLeft);
+    txt.textContent = clock(left);
   } else {
     bar.classList.add('hidden');
   }
+}
+
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && workoutRestEnd){
+    const left = getWorkoutRestLeft();
+    updateWorkoutRestBar();
+    if(left <= 0){
+      if(workoutRestInterval){ clearInterval(workoutRestInterval); workoutRestInterval = null; }
+      workoutRestEnd = 0;
+      notifyRestFinished('Rest time is over! Ready for the next set.');
+    }
+  }
+});
+
+function toggleExerciseUnit(idx){
+  const plan = getPlan(currentPlanId);
+  if(!plan) return;
+  const key = plan.items[idx].trim().toLowerCase();
+  const cur = draftUnits[idx] || db.exUnits[key] || 'kg';
+  const next = cur === 'kg' ? 'lb' : 'kg';
+  draftUnits[idx] = next;
+  db.exUnits[key] = next;
+  saveLocalOnly();
+  renderWorkout();
 }
 
 function toggleSetDone(exIdx, setIdx){
   const plan = getPlan(currentPlanId);
   const s = draft[exIdx][setIdx];
   s.done = !s.done;
-  if(s.done) startWorkoutRest((plan && plan.restSec) || 90);
+  saveLocalOnly();
+  if(s.done){
+    startWorkoutRest((plan && plan.restSec) || 90);
+  }
   renderWorkout();
 }
 
@@ -506,6 +583,7 @@ function uncheckAllSets(){
   Object.keys(draft).forEach(function(k){
     (draft[k] || []).forEach(function(s){ s.done = false; });
   });
+  saveLocalOnly();
   stopWorkoutRest();
   renderWorkout();
 }
@@ -514,20 +592,37 @@ function start(planId){
   const plan = getPlan(planId);
   if(!plan) return home();
   currentPlanId = planId;
-  stopWorkoutRest();
   const prev = latestForPlan(planId);
-  draft = {}; draftModes = {};
+  const savedDraft = db.activeDrafts && db.activeDrafts[planId];
+  draft = {}; draftModes = {}; draftUnits = {};
+
   plan.items.forEach(function(name, i){
+    const key = name.trim().toLowerCase();
     const p = prev && prev.items && prev.items[i];
-    draftModes[i] = (p && p.mode) || detectExerciseMode(name);
-    draft[i] = (p && Array.isArray(p.sets) && p.sets.length > 0)
-      ? p.sets.map(function(s){ return {weight: (s && s.weight !== undefined) ? s.weight : '', reps: (s && s.reps !== undefined) ? s.reps : '', done: false}; })
-      : Array.from({length: DEFAULT_SETS}, function(){ return {weight: (p && p.weight !== undefined) ? p.weight : '', reps: (p && p.reps !== undefined) ? p.reps : '', done: false}; });
+    draftModes[i] = (savedDraft && savedDraft.modes && savedDraft.modes[i]) || (p && p.mode) || detectExerciseMode(name);
+    draftUnits[i] = (savedDraft && savedDraft.units && savedDraft.units[i]) || db.exUnits[key] || 'kg';
+
+    if(savedDraft && savedDraft.sets && Array.isArray(savedDraft.sets[i]) && savedDraft.sets[i].length > 0){
+      draft[i] = savedDraft.sets[i].map(function(s){
+        return { weight: s.weight !== undefined ? s.weight : '', reps: s.reps !== undefined ? s.reps : '', done: Boolean(s.done) };
+      });
+    } else if(p && Array.isArray(p.sets) && p.sets.length > 0){
+      const factor = draftUnits[i] === 'lb' ? (1 / 0.453592) : 1;
+      draft[i] = p.sets.map(function(s){
+        const rawW = (s && s.weight !== undefined && s.weight !== '') ? Number(s.weight) : '';
+        const dispW = (rawW !== '' && draftModes[i] === 'weight' && draftUnits[i] === 'lb') ? Math.round(rawW * factor * 10) / 10 : rawW;
+        return { weight: dispW, reps: (s && s.reps !== undefined) ? s.reps : '', done: false };
+      });
+    } else {
+      draft[i] = Array.from({length: DEFAULT_SETS}, function(){ return { weight: '', reps: '', done: false }; });
+    }
   });
+  saveLocalOnly();
   renderWorkout();
 }
-function addSet(exIdx){ const l = draft[exIdx][draft[exIdx].length - 1]; draft[exIdx].push({weight: l ? l.weight : '', reps: l ? l.reps : '', done: false}); renderWorkout(); }
-function removeSet(exIdx, setIdx){ if(draft[exIdx].length <= 1) return; draft[exIdx].splice(setIdx, 1); renderWorkout(); }
+
+function addSet(exIdx){ const l = draft[exIdx][draft[exIdx].length - 1]; draft[exIdx].push({weight: l ? l.weight : '', reps: l ? l.reps : '', done: false}); saveLocalOnly(); renderWorkout(); }
+function removeSet(exIdx, setIdx){ if(draft[exIdx].length <= 1) return; draft[exIdx].splice(setIdx, 1); saveLocalOnly(); renderWorkout(); }
 function editExerciseInline(idx){
   const plan = getPlan(currentPlanId);
   if(!plan) return;
@@ -555,19 +650,25 @@ function renderWorkout(){
   const plan = getPlan(currentPlanId);
   if(!plan) return home();
   const prev = latestForPlan(plan.id), isCut = db.phase === 'cut';
-  const restBar = tag('div', 'id="restBarBox" class="rest-bar' + (workoutRestLeft > 0 ? '' : ' hidden') + '"',
-    tag('div', '', tag('div', 'style="font-size:11px;font-weight:800;color:var(--muted)"', 'REST BETWEEN SETS') + tag('div', 'id="restBarTime" class="rest-time"', clock(workoutRestLeft))) +
+  const restLeft = getWorkoutRestLeft();
+  const restBar = tag('div', 'id="restBarBox" class="rest-bar' + (restLeft > 0 ? '' : ' hidden') + '"',
+    tag('div', '', tag('div', 'style="font-size:11px;font-weight:800;color:var(--muted)"', 'REST BETWEEN SETS') + tag('div', 'id="restBarTime" class="rest-time"', clock(restLeft))) +
     tag('button', 'class="secondary" onclick="stopWorkoutRest()"', 'Stop ✕')
   );
 
   const cardsHtml = plan.items.map(function(name, i){
     const mode = draftModes[i] || detectExerciseMode(name);
+    const unit = draftUnits[i] || 'kg';
     const old = prev && prev.items && prev.items[i];
     const sets = draft[i];
     const badgeCls = mode === 'time' ? 'tag amber' : (mode === 'reps' ? 'tag blue' : 'tag');
     const badgeTxt = mode === 'time' ? 'TIME ↻' : (mode === 'reps' ? 'REPS ONLY ↻' : 'WEIGHT ↻');
+    const unitBtn = mode === 'weight'
+      ? tag('button', 'class="edit-mini" style="font-weight:800;color:' + (unit === 'lb' ? 'var(--amber)' : 'var(--txt)') + '" onclick="toggleExerciseUnit(' + i + ')"', unit.toUpperCase() + ' ⇄')
+      : '';
+
     const head = mode === 'weight'
-      ? tag('div', 'class="set-head"', tag('span', '', 'SET') + tag('span', '', 'WEIGHT') + tag('span', '', 'REPS') + tag('span', '', '') + tag('span', '', ''))
+      ? tag('div', 'class="set-head"', tag('span', '', 'SET') + tag('span', '', 'WEIGHT (' + unit.toUpperCase() + ')') + tag('span', '', 'REPS') + tag('span', '', '') + tag('span', '', ''))
       : tag('div', 'class="set-head single"', tag('span', '', 'SET') + tag('span', '', mode === 'time' ? 'TIME (SEC)' : 'REPS') + tag('span', '', '') + tag('span', '', ''));
 
     const rows = sets.map(function(s, sIdx){
@@ -575,24 +676,24 @@ function renderWorkout(){
       const chkBtn = tag('button', 'class="set-chk' + (s.done ? ' checked' : '') + '" onclick="toggleSetDone(' + i + ',' + sIdx + ')"', '✓');
       const delBtn = tag('button', 'class="set-del" ' + dis + ' onclick="removeSet(' + i + ',' + sIdx + ')"', '✕');
       if(mode === 'weight'){
-        const wIn = voidTag('input', 'class="set-input" inputmode="decimal" type="number" step="any" placeholder="kg" value="' + esc(s.weight) + '" oninput="draft[' + i + '][' + sIdx + '].weight=this.value"');
-        const rIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="1" placeholder="reps" value="' + esc(s.reps) + '" oninput="draft[' + i + '][' + sIdx + '].reps=this.value"');
+        const wIn = voidTag('input', 'class="set-input" inputmode="decimal" type="number" step="any" placeholder="' + unit + '" value="' + esc(s.weight) + '" oninput="draft[' + i + '][' + sIdx + '].weight=this.value;saveLocalOnly()"');
+        const rIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="1" placeholder="reps" value="' + esc(s.reps) + '" oninput="draft[' + i + '][' + sIdx + '].reps=this.value;saveLocalOnly()"');
         return tag('div', 'class="set-row' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + wIn + rIn + chkBtn + delBtn);
       }
       const field = mode === 'time' ? 'weight' : 'reps';
       const val = mode === 'time' ? s.weight : s.reps;
       const ph = mode === 'time' ? 'e.g. 60' : 'e.g. 15';
-      const sIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="any" placeholder="' + ph + '" value="' + esc(val) + '" oninput="draft[' + i + '][' + sIdx + '].' + field + '=this.value"');
+      const sIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="any" placeholder="' + ph + '" value="' + esc(val) + '" oninput="draft[' + i + '][' + sIdx + '].' + field + '=this.value;saveLocalOnly()"');
       return tag('div', 'class="set-row single' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + sIn + chkBtn + delBtn);
     }).join('');
 
     return tag('article', 'class="card"',
       tag('div', 'class="ex-head"',
         tag('div', 'class="exercise"', (i + 1) + '. ' + esc(name)) +
-        tag('div', 'class="ex-actions"', tag('button', 'class="' + badgeCls + '" onclick="cycleExerciseMode(' + i + ')"', badgeTxt) + tag('button', 'class="edit-mini" onclick="editExerciseInline(' + i + ')"', '✎'))
+        tag('div', 'class="ex-actions"', unitBtn + tag('button', 'class="' + badgeCls + '" onclick="cycleExerciseMode(' + i + ')"', badgeTxt) + tag('button', 'class="edit-mini" onclick="editExerciseInline(' + i + ')"', '✎'))
       ) + head + rows +
       tag('button', 'class="add-set-btn" onclick="addSet(' + i + ')"', '+ Add set') +
-      (old ? tag('p', 'class="notice"', 'Previously: ' + esc(formatPrev(old, mode))) : '')
+      (old ? tag('p', 'class="notice"', 'Previously (in kg): ' + esc(formatPrev(old, mode))) : '')
     );
   }).join('');
 
@@ -617,11 +718,15 @@ function saveSession(){
   if(!plan) return;
   const items = plan.items.map(function(name, i){
     const mode = draftModes[i] || detectExerciseMode(name);
+    const unit = draftUnits[i] || 'kg';
+    const mult = (mode === 'weight' && unit === 'lb') ? 0.453592 : 1;
     return {
       name: name, mode: mode,
       sets: draft[i].map(function(s){
+        const rawW = (mode === 'weight' || mode === 'time') && s.weight !== '' ? Number(s.weight) : '';
+        const convW = (rawW !== '' && mode === 'weight' && unit === 'lb') ? Math.round(rawW * mult * 10) / 10 : rawW;
         return {
-          weight: (mode === 'weight' || mode === 'time') && s.weight !== '' ? Number(s.weight) : '',
+          weight: convW,
           reps: (mode === 'weight' || mode === 'reps') && s.reps !== '' ? Number(s.reps) : ''
         };
       })
@@ -633,6 +738,7 @@ function saveSession(){
   const id = Date.now();
   db.logs.unshift({id: id, planId: plan.id, planName: plan.name, date: date, phase: db.phase, items: items, cardio: cardioVal !== '' ? Number(cardioVal) : 0, bodyweight: bw ? Number(bw) : null});
   if(bw) db.bodyweight.unshift({date: date, weight: Number(bw)});
+  if(db.activeDrafts) delete db.activeDrafts[plan.id];
   persist();
   analysisView(id);
 }
@@ -670,7 +776,19 @@ function timerView(){
 function clock(n){ return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); }
 function setTimer(n){ timerLeft = n; updateClock(); }
 function updateClock(){ const e = document.getElementById('clock'); if(e) e.textContent = clock(timerLeft); }
-function toggleTimer(){ const b = document.getElementById('timerToggle'); if(timerInterval){ stopTimer(); if(b) b.textContent = 'RESUME'; } else { if(b) b.textContent = 'PAUSE'; timerInterval = setInterval(function(){ timerLeft--; updateClock(); if(timerLeft <= 0){ stopTimer(); if(b) b.textContent = 'START'; alert('Rest time is over!'); } }, 1000); } }
+function toggleTimer(){
+  const b = document.getElementById('timerToggle');
+  if(timerInterval){ stopTimer(); if(b) b.textContent = 'RESUME'; }
+  else {
+    if(b) b.textContent = 'PAUSE';
+    timerEnd = Date.now() + timerLeft * 1000;
+    timerInterval = setInterval(function(){
+      timerLeft = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+      updateClock();
+      if(timerLeft <= 0){ stopTimer(); if(b) b.textContent = 'START'; notifyRestFinished('Rest time is over!'); }
+    }, 500);
+  }
+}
 function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
 function resetTimer(){ stopTimer(); timerLeft = 90; updateClock(); const b = document.getElementById('timerToggle'); if(b) b.textContent = 'START'; }
 
@@ -683,7 +801,7 @@ function resetProgressHistory(){
     home();
   }
 }
-  
+
 function backupView(){
   currentPlanId = null; stopTimer(); stopWorkoutRest();
   const plansListHtml = db.customPlans.length ? db.customPlans.map(function(p){
@@ -699,7 +817,7 @@ function backupView(){
     ? tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'CLOUD ACCOUNT') + tag('p', 'class="muted" style="margin-top:0"', 'Signed in: ' + esc(currentUser.email)) + tag('button', 'class="secondary danger" style="width:100%" onclick="doLogout()"', 'SIGN OUT'))
     : tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'CLOUD ACCOUNT') + tag('button', 'class="primary" onclick="authView()"', 'SIGN IN / CREATE ACCOUNT'));
 
-    document.getElementById('view').innerHTML =
+  document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Back') + tag('h1', '', 'Settings') + accBox +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'YOUR WORKOUT PLANS') + plansListHtml +
       tag('button', 'class="add-set-btn" style="margin-top:8px" onclick="openPlanEditor(null)"', '+ Add new workout plan')) +
