@@ -117,7 +117,7 @@ function tag(name, attrs, body){
 }
 
 function voidTag(name, attrs){
-  return '<' + name + (attrs ? ' ' + attrs : '') + '>';
+  return '\x3C' + name + (attrs ? ' ' + attrs : '') + '>';
 }
 
 function fmt(d){
