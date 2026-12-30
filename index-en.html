@@ -400,11 +400,15 @@ function home(){
     tag('button', 'class="workout full" onclick="motivationView()"', tag('div', '', tag('b', '', 'MOTIVATION') + tag('small', '', 'Pre-set energy boost')) + tag('div', 'class="letter"', '▶'))
   );
 
-  document.getElementById('view').innerHTML =
+    document.getElementById('view').innerHTML =
     hero +
     tag('div', 'class="row section"', tag('h2', '', 'Your workout plans') + tag('span', 'class="tag"', count + ' logged')) +
     tag('div', 'class="grid"', wCards + addPlanCard) +
-    tag('div', 'class="section"', tag('h2', '', 'Your tools') + tools);
+    tag('div', 'class="section"', tag('h2', '', 'Your tools') + tools) +
+    tag('div', 'style="margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center"',
+      tag('p', 'class="notice" style="margin:0 0 8px"', '☁ Online Mode: Your workout plans and progress sync automatically with your cloud account. Offline Mode: Works fully without internet at the gym and syncs your logs once you are back online.') +
+      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof Marchewczyński. All rights reserved.')
+    );
 }
 
 function analysisView(logId){
