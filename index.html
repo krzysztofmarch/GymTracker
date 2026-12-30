@@ -145,6 +145,14 @@ function load(){
   return normalizeDb(data);
 }
 
+function clampSetVal(el, max){
+  if(el.value === '') return '';
+  let n = Number(el.value);
+  if(isNaN(n) || n < 0){ n = 0; el.value = 0; }
+  if(n > max){ n = max; el.value = max; }
+  return el.value;
+}
+
 function saveLocalOnly(){
   if(currentPlanId){
     db.activeDrafts[currentPlanId] = { sets: draft, modes: draftModes, units: draftUnits, updatedAt: Date.now() };
@@ -415,7 +423,7 @@ function home(){
     tag('div', 'class="section"', tag('h2', '', 'Twoje narzędzia') + tools) +
     tag('div', 'style="margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center"',
       tag('p', 'class="notice" style="margin:0 0 8px"', '☁ Tryb Online: Twoje plany i wyniki synchronizują się automatycznie z kontem w chmurze. Tryb Offline: aplikacja działa w pełni bez internetu na siłowni, a zapisane serie wyśle do chmury po odzyskaniu połączenia.') +
-      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof Marchewczyński. Wszelkie prawa zastrzeżone.')
+      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof March. Wszelkie prawa zastrzeżone.')
     );
 }
 
@@ -675,14 +683,16 @@ function renderWorkout(){
       const chkBtn = tag('button', 'class="set-chk' + (s.done ? ' checked' : '') + '" onclick="toggleSetDone(' + i + ',' + sIdx + ')"', '✓');
       const delBtn = tag('button', 'class="set-del" ' + dis + ' onclick="removeSet(' + i + ',' + sIdx + ')"', '✕');
       if(mode === 'weight'){
-        const wIn = voidTag('input', 'class="set-input" inputmode="decimal" type="number" step="any" placeholder="' + unit + '" value="' + esc(s.weight) + '" oninput="draft[' + i + '][' + sIdx + '].weight=this.value;saveLocalOnly()"');
-        const rIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="1" placeholder="powt." value="' + esc(s.reps) + '" oninput="draft[' + i + '][' + sIdx + '].reps=this.value;saveLocalOnly()"');
+        const maxW = unit === 'lb' ? 1100 : 500;
+        const wIn = voidTag('input', 'class="set-input" inputmode="decimal" type="number" min="0" max="' + maxW + '" step="any" placeholder="' + unit + '" value="' + esc(s.weight) + '" oninput="draft[' + i + '][' + sIdx + '].weight=clampSetVal(this,' + maxW + ');saveLocalOnly()"');
+        const rIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" min="0" max="100" step="1" placeholder="powt." value="' + esc(s.reps) + '" oninput="draft[' + i + '][' + sIdx + '].reps=clampSetVal(this,100);saveLocalOnly()"');
         return tag('div', 'class="set-row' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + wIn + rIn + chkBtn + delBtn);
       }
       const field = mode === 'time' ? 'weight' : 'reps';
       const val = mode === 'time' ? s.weight : s.reps;
       const ph = mode === 'time' ? 'np. 60' : 'np. 15';
-      const sIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="any" placeholder="' + ph + '" value="' + esc(val) + '" oninput="draft[' + i + '][' + sIdx + '].' + field + '=this.value;saveLocalOnly()"');
+      const maxSingle = mode === 'time' ? 600 : 100;
+      const sIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" min="0" max="' + maxSingle + '" step="any" placeholder="' + ph + '" value="' + esc(val) + '" oninput="draft[' + i + '][' + sIdx + '].' + field + '=clampSetVal(this,' + maxSingle + ');saveLocalOnly()"');
       return tag('div', 'class="set-row single' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + sIn + chkBtn + delBtn);
     }).join('');
 
@@ -696,8 +706,8 @@ function renderWorkout(){
     );
   }).join('');
 
-  const cardioInput = voidTag('input', 'id="sessionCardio" type="number" inputmode="numeric" placeholder="np. 20" value="' + (prev && prev.cardio ? prev.cardio : '') + '"');
-  const weightInput = voidTag('input', 'id="sessionWeight" type="number" inputmode="decimal" step="0.1" placeholder="np. 82.5"');
+  const cardioInput = voidTag('input', 'id="sessionCardio" type="number" min="0" max="240" inputmode="numeric" placeholder="np. 20" value="' + (prev && prev.cardio ? prev.cardio : '') + '" oninput="clampSetVal(this,240)"');
+  const weightInput = voidTag('input', 'id="sessionWeight" type="number" min="30" max="300" inputmode="decimal" step="0.1" placeholder="np. 82.5"');
 
   document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Wróć') +
@@ -706,7 +716,7 @@ function renderWorkout(){
     tag('p', 'class="muted"', prev ? 'Poprzedni zapis: ' + fmt(prev.date) : 'Pierwszy zapis tego planu.') +
     tag('button', 'class="secondary" style="width:100%;margin-bottom:8px;font-size:13px;font-weight:700" onclick="uncheckAllSets()"', '↺ Odznacz wszystkie serie') +
     cardsHtml +
-    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'CARDIO PO TRENINGU') + tag('div', 'class="field"', tag('label', '', 'Czas cardio (minuty) – opcjonalnie') + cardioInput)) +
+    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'CARDIO PO TRENINGU') + tag('div', 'class="field"', tag('label', '', 'Czas cardio (minuty, maks. 240) – opcjonalnie') + cardioInput)) +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'WAGA CIAŁA') + tag('div', 'class="field"', tag('label', '', 'Waga (kg) – opcjonalnie') + weightInput)) +
     tag('button', 'class="primary" onclick="saveSession()"', 'ZAKOŃCZ I ZAPISZ TRENING');
 }
@@ -719,24 +729,25 @@ function saveSession(){
     const mode = draftModes[i] || detectExerciseMode(name);
     const unit = draftUnits[i] || 'kg';
     const mult = (mode === 'weight' && unit === 'lb') ? 0.453592 : 1;
+    const maxW = mode === 'time' ? 600 : (unit === 'lb' ? 1100 : 500);
     return {
       name: name, mode: mode,
       sets: draft[i].map(function(s){
-        const rawW = (mode === 'weight' || mode === 'time') && s.weight !== '' ? Number(s.weight) : '';
+        const rawW = (mode === 'weight' || mode === 'time') && s.weight !== '' ? Math.min(maxW, Math.max(0, Number(s.weight) || 0)) : '';
         const convW = (rawW !== '' && mode === 'weight' && unit === 'lb') ? Math.round(rawW * mult * 10) / 10 : rawW;
-        return {
-          weight: convW,
-          reps: (mode === 'weight' || mode === 'reps') && s.reps !== '' ? Number(s.reps) : ''
-        };
+        const rawR = (mode === 'weight' || mode === 'reps') && s.reps !== '' ? Math.min(100, Math.max(0, Math.round(Number(s.reps) || 0))) : '';
+        return { weight: convW, reps: rawR };
       })
     };
   });
   const date = new Date().toISOString();
-  const bw = document.getElementById('sessionWeight') ? document.getElementById('sessionWeight').value : '';
+  const bwRaw = document.getElementById('sessionWeight') ? Number(document.getElementById('sessionWeight').value) : 0;
+  const bw = (bwRaw >= 30 && bwRaw <= 300) ? bwRaw : null;
   const cardioVal = document.getElementById('sessionCardio') ? document.getElementById('sessionCardio').value : '';
+  const cardioNum = cardioVal !== '' ? Math.min(240, Math.max(0, Math.round(Number(cardioVal) || 0))) : 0;
   const id = Date.now();
-  db.logs.unshift({id: id, planId: plan.id, planName: plan.name, date: date, phase: db.phase, items: items, cardio: cardioVal !== '' ? Number(cardioVal) : 0, bodyweight: bw ? Number(bw) : null});
-  if(bw) db.bodyweight.unshift({date: date, weight: Number(bw)});
+  db.logs.unshift({id: id, planId: plan.id, planName: plan.name, date: date, phase: db.phase, items: items, cardio: cardioNum, bodyweight: bw});
+  if(bw) db.bodyweight.unshift({date: date, weight: bw});
   if(db.activeDrafts) delete db.activeDrafts[plan.id];
   persist();
   analysisView(id);
@@ -760,11 +771,11 @@ function historyView(){
 function deleteSession(id){ if(confirm('Usunąć ten trening z historii?')){ db.logs = db.logs.filter(function(x){ return x.id !== id; }); persist(); historyView(); } }
 function weightView(){
   currentPlanId = null; stopTimer(); stopWorkoutRest(); const list = db.bodyweight;
-  const bwIn = voidTag('input', 'id="bwInput" type="number" step="0.1" inputmode="decimal" placeholder="np. 82.5"');
+  const bwIn = voidTag('input', 'id="bwInput" type="number" min="30" max="300" step="0.1" inputmode="decimal" placeholder="np. 82.5"');
   const rows = list.map(function(x){ return tag('div', 'class="historyitem row"', tag('b', '', x.weight + ' kg') + tag('span', 'class="notice"', fmt(x.date))); }).join('');
-  document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Waga ciała') + tag('div', 'class="card"', tag('div', 'class="field"', tag('label', '', 'Nowy pomiar (kg)') + bwIn) + tag('button', 'class="primary" onclick="addWeight()"', 'ZAPISZ POMIAR')) + rows;
+  document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Waga ciała') + tag('div', 'class="card"', tag('div', 'class="field"', tag('label', '', 'Nowy pomiar (30–300 kg)') + bwIn) + tag('button', 'class="primary" onclick="addWeight()"', 'ZAPISZ POMIAR')) + rows;
 }
-function addWeight(){ const v = Number(document.getElementById('bwInput').value); if(!v) return alert('Wpisz wagę.'); db.bodyweight.unshift({date: new Date().toISOString(), weight: v}); persist(); weightView(); }
+function addWeight(){ const v = Number(document.getElementById('bwInput').value); if(!v || v < 30 || v > 300) return alert('Wpisz poprawną wagę (30–300 kg).'); db.bodyweight.unshift({date: new Date().toISOString(), weight: v}); persist(); weightView(); }
 function timerView(){
   currentPlanId = null; stopWorkoutRest();
   document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Stoper przerw') +
