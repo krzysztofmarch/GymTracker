@@ -430,7 +430,7 @@ function home(){
 
   const wCards = db.customPlans.map(function(p){
     const l = latestForPlan(p.id);
-    const shortTitle = p.name.length > 14 ? p.name.slice(0, 14) + '…' : p.name;
+    const shortTitle = p.name.length > 25 ? p.name.slice(0, 14) + '…' : p.name;
     return tag('button', 'class="workout" onclick="start(\'' + p.id + '\')"',
       tag('div', '',
         tag('div', 'class="row" style="align-items:flex-start"',
