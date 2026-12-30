@@ -25,9 +25,9 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .phase-btn.active-bulk b{color:var(--green)}
 .phase-btn.active-cut{border-color:var(--blue);background:#132638}
 .phase-btn.active-cut b{color:var(--blue)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:34px;font-weight:900;color:var(--green)}.workout small{display:block;color:var(--muted);margin-top:5px}
-.workout.full{grid-column:1 / -1;min-height:auto;display:flex;align-items:center;justify-content:space-between;border-color:var(--green2);background:linear-gradient(135deg,#1b2419,#171c24)}
-.workout.full .letter{font-size:28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px;display:flex;flex-direction:column;justify-content:space-between}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:28px;font-weight:900;color:var(--green);line-height:1.1;word-break:break-word}.workout small{display:block;color:var(--muted);margin-top:5px}
+.workout.add-new{border:1px dashed var(--green);background:linear-gradient(135deg,#182216,#151a22);align-items:center;justify-content:center;text-align:center}
+.workout.full{grid-column:1 / -1;min-height:auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;border-color:var(--green2);background:linear-gradient(135deg,#1b2419,#171c24)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.exercise{font-weight:750;line-height:1.3;flex:1}
 .ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:13px}
 .ex-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
@@ -48,10 +48,10 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .primary{width:100%;background:var(--green);color:#12170c;font-weight:900;border-radius:14px;padding:16px;margin-top:8px}.secondary{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.danger{color:var(--red)}.back{margin-bottom:18px}.section{margin:22px 0}.historyitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0}.historyitem strong{display:block;margin-bottom:5px}
 .timer{font-size:48px;font-weight:900;text-align:center;padding:18px 0;font-variant-numeric:tabular-nums}.timercontrols{display:flex;gap:8px}.timercontrols button{flex:1}
 .notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
-.plan-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.plan-row input{flex:1;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--txt);outline:none}
-.tabs{display:flex;gap:8px;margin-bottom:14px}
-.tabs button{flex:1;padding:10px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--muted);font-size:13px}
+.plan-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.plan-row span{flex:1;font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.tabs button{padding:9px 13px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--muted);font-size:13px;white-space:nowrap}
 .tabs button.active{border-color:var(--green);color:var(--green);background:var(--green2)}
 .video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:13px;background:#000}
 .video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
@@ -85,26 +85,55 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 const SUPABASE_URL = ['https://', 'cwsxnwenwchjxkyafpax', '.supabase.co'].join('');
 const SUPABASE_KEY = 'sb_publishable_BkHIC9lOu0f7bxNNS-JWrA_ZhBwEIjJ';
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-const DEFAULT_PLANS = {
-  "A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"],
-  "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"],
-  "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"],
-  "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]
-};
 
-const KEY = 'gymTrackerData_v2';
+const KEY = 'gymTrackerData_v3';
 const DEFAULT_SETS = 4;
-let db = load(), current = null, currentUser = null, offlineSkip = false, draft = {}, draftModes = {}, timerInterval = null, timerLeft = 90, editPlanTab = 'A', chartMetric = 'volume';
+let db = load(), currentPlanId = null, currentUser = null, offlineSkip = false, draft = {}, draftModes = {}, planBuilder = {id: null, name: '', items: []}, timerInterval = null, timerLeft = 90, chartMetric = 'volume';
 
-function cloneDefaultPlans(){ return JSON.parse(JSON.stringify(DEFAULT_PLANS)); }
-function load(){
-  let data;
-  try{ data = JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem('gymTrackerData_v1')) || {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]}; }
-  catch(e){ data = {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]}; }
-  if(!data.plans) data.plans = cloneDefaultPlans();
+function normalizeDb(raw){
+  const data = raw && typeof raw === 'object' ? raw : {};
+  if(!Array.isArray(data.customPlans)){
+    data.customPlans = [];
+    if(data.plans && typeof data.plans === 'object'){
+      ['A','B','C','D'].forEach(function(k){
+        if(Array.isArray(data.plans[k]) && data.plans[k].length){
+          data.customPlans.push({id: 'plan_' + k, name: 'Trening ' + k, items: data.plans[k]});
+        }
+      });
+    }
+  }
+  if(!Array.isArray(data.logs)){
+    data.logs = [];
+    if(data.sessions && typeof data.sessions === 'object'){
+      Object.keys(data.sessions).forEach(function(k){
+        (data.sessions[k] || []).forEach(function(s){
+          data.logs.push({
+            id: s.id || Date.now() + Math.random(),
+            planId: 'plan_' + k,
+            planName: s.planName || ('Trening ' + k),
+            date: s.date,
+            phase: s.phase || 'bulk',
+            items: s.items || [],
+            cardio: s.cardio || 0,
+            bodyweight: s.bodyweight || null
+          });
+        });
+      });
+      data.logs.sort(function(a, b){ return new Date(b.date) - new Date(a.date); });
+    }
+  }
+  if(!Array.isArray(data.bodyweight)) data.bodyweight = [];
   if(!data.phase) data.phase = 'bulk';
   if(!data.exModes) data.exModes = {};
   return data;
+}
+
+function load(){
+  let data = null;
+  try{
+    data = JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem('gymTrackerData_v2')) || JSON.parse(localStorage.getItem('gymTrackerData_v1'));
+  }catch(e){}
+  return normalizeDb(data);
 }
 function setSyncBadge(text, isOk){
   const el = document.getElementById('syncStatus');
@@ -127,11 +156,8 @@ async function pullCloud(){
   try{
     const res = await sb.from('user_data').select('data').eq('user_id', currentUser.id).maybeSingle();
     if(res.error) throw res.error;
-    if(res.data && res.data.data && res.data.data.sessions){
-      db = res.data.data;
-      if(!db.plans) db.plans = cloneDefaultPlans();
-      if(!db.phase) db.phase = 'bulk';
-      if(!db.exModes) db.exModes = {};
+    if(res.data && res.data.data){
+      db = normalizeDb(res.data.data);
       localStorage.setItem(KEY, JSON.stringify(db));
     } else { await pushCloud(); }
     setSyncBadge('☁ OK', true);
@@ -143,14 +169,15 @@ function tag(name, attrs, body){ return '\x3C' + name + (attrs ? ' ' + attrs : '
 function voidTag(name, attrs){ return '\x3C' + name + (attrs ? ' ' + attrs : '') + '>'; }
 function fmt(d){ return new Date(d).toLocaleDateString('pl-PL', {day:'2-digit', month:'long', year:'numeric'}); }
 function fmtShort(d){ return new Date(d).toLocaleDateString('pl-PL', {day:'2-digit', month:'2-digit'}); }
-function latest(code){ return (db.sessions[code] && db.sessions[code][0]) || null; }
+function getPlan(planId){ return db.customPlans.find(function(p){ return p.id === planId; }) || null; }
+function latestForPlan(planId){ return db.logs.find(function(l){ return l.planId === planId; }) || null; }
 
 function authView(msg){
-  current = null; stopTimer();
+  currentPlanId = null; stopTimer();
   const emailIn = voidTag('input', 'id="authEmail" type="email" placeholder="twoj@email.pl" autocomplete="email"');
   const passIn = voidTag('input', 'id="authPass" type="password" placeholder="Minimum 6 znaków" autocomplete="current-password"');
   document.getElementById('view').innerHTML =
-    tag('section', 'class="hero"', tag('div', 'class="eyebrow"', 'SYNCHRONIZACJA W CHMURZE') + tag('h1', '', 'Zaloguj się') + tag('p', '', 'Twoje treningi i wykresy będą bezpiecznie zapisywane na Twoim koncie.')) +
+    tag('section', 'class="hero"', tag('div', 'class="eyebrow"', 'SYNCHRONIZACJA W CHMURZE') + tag('h1', '', 'Zaloguj się') + tag('p', '', 'Ułóż własne plany treningowe i zapisuj postępy w chmurze.')) +
     tag('div', 'class="card"',
       (msg ? tag('p', 'style="color:var(--amber);font-size:13px;margin-top:0"', esc(msg)) : '') +
       tag('div', 'class="field"', tag('label', '', 'Adres e-mail') + emailIn) +
@@ -181,30 +208,32 @@ async function doSignup(){
   const res = await sb.auth.signUp({email: email, password: password});
   if(res.error) return authView('Błąd rejestracji: ' + res.error.message);
   if(res.data && res.data.user && res.data.session){ currentUser = res.data.user; await pushCloud(); home(); }
-  else { authView('Konto utworzone! Sprawdź skrzynkę e-mail lub wyłącz Confirm email w Supabase.'); }
+  else { authView('Konto utworzone! Sprawdź e-mail lub wyłącz Confirm email w Supabase.'); }
 }
 async function doLogout(){
   if(sb) await sb.auth.signOut();
   currentUser = null; offlineSkip = false; setSyncBadge('Offline', false); authView('Wylogowano z konta.');
 }
 function skipAuth(){ offlineSkip = true; setSyncBadge('Lokalnie', false); home(); }
+
 function detectExerciseMode(name){
   const key = name.trim().toLowerCase();
   if(db.exModes && db.exModes[key]) return db.exModes[key];
-  if(key.indexOf('plank') !== -1 || key.indexOf('deska') !== -1) return 'time';
+  if(key.indexOf('plank') !== -1 || key.indexOf('deska') !== -1 || key.indexOf('hollow body') !== -1) return 'time';
   if(key.indexOf('brzuch') !== -1 || key.indexOf('robak') !== -1 || key.indexOf('spięcia') !== -1 || key.indexOf('pompki') !== -1) return 'reps';
   return 'weight';
 }
 function cycleExerciseMode(idx){
-  const name = db.plans[current][idx];
+  const plan = getPlan(currentPlanId);
+  if(!plan) return;
+  const name = plan.items[idx];
   const key = name.trim().toLowerCase();
   const cur = draftModes[idx] || detectExerciseMode(name);
   const next = cur === 'weight' ? 'reps' : (cur === 'reps' ? 'time' : 'weight');
   draftModes[idx] = next; db.exModes[key] = next; persist(); renderWorkout();
 }
-function setPhase(p){ db.phase = p; persist(); if(current) renderWorkout(); else home(); }
+function setPhase(p){ db.phase = p; persist(); if(currentPlanId) renderWorkout(); else home(); }
 function phaseLabel(p){ return p === 'cut' ? 'REDUKCJA' : 'OKRES MASOWY'; }
-
 function calcSessionVolume(session){
   let total = 0;
   (session.items || []).forEach(function(it){
@@ -216,16 +245,17 @@ function calcSessionVolume(session){
   return Math.round(total);
 }
 
-function analyzeWorkout(code, sessionObj, prevSession){
+function analyzeWorkout(sessionObj, prevSession){
   const phase = sessionObj.phase || db.phase || 'bulk';
   const isCut = phase === 'cut';
   const curVol = calcSessionVolume(sessionObj);
   const curCardio = Number(sessionObj.cardio) || 0;
+  const pName = sessionObj.planName || 'Trening';
 
   if(!prevSession){
     return {
       phase: phase,
-      headline: 'Pierwszy zapisany Trening ' + code + ' (' + phaseLabel(phase) + '). Wyznaczono punkt odniesienia!',
+      headline: 'Pierwszy zapisany trening: ' + pName + ' (' + phaseLabel(phase) + '). Wyznaczono punkt odniesienia!',
       summary: isCut ? 'Na redukcji najważniejsze będzie utrzymanie obecnych ciężarów roboczych przy deficycie oraz regularne cardio.' : 'W okresie masowym traktuj te wyniki jako bazę — na kolejnym treningu celuj w +1 powtórzenie lub minimalny skok ciężaru.',
       exNotes: sessionObj.items.map(function(it){
         const mode = it.mode || detectExerciseMode(it.name);
@@ -245,8 +275,8 @@ function analyzeWorkout(code, sessionObj, prevSession){
   const volDiff = curVol - prevVol;
   const volPct = prevVol > 0 ? Math.round((volDiff / prevVol) * 100) : 0;
 
-  let headline = volDiff > 0 ? 'Progres tonażu o +' + volDiff + ' kg (+' + volPct + '%) względem poprzedniego Treningu ' + code + '!' :
-    (volDiff === 0 ? 'Identyczny tonaż (' + curVol + ' kg) jak na poprzednim Treningu ' + code + '.' :
+  let headline = volDiff > 0 ? 'Progres tonażu o +' + volDiff + ' kg (+' + volPct + '%) względem poprzedniego: ' + pName + '!' :
+    (volDiff === 0 ? 'Identyczny tonaż (' + curVol + ' kg) jak poprzednio.' :
     (isCut ? 'Tonaż niższy o ' + Math.abs(volDiff) + ' kg (' + volPct + '%) — typowe na redukcji.' : 'Tonaż niższy o ' + Math.abs(volDiff) + ' kg (' + volPct + '%) względem poprzedniej sesji.'));
 
   let up = 0, dn = 0;
@@ -292,9 +322,97 @@ function analyzeWorkout(code, sessionObj, prevSession){
   return {phase: phase, headline: headline, summary: summary, exNotes: exNotes, coachTip: coachTip};
 }
 
+function openPlanEditor(planId){
+  currentPlanId = null; stopTimer();
+  if(planId){
+    const existing = getPlan(planId);
+    if(!existing) return home();
+    planBuilder = {id: existing.id, name: existing.name, items: existing.items.slice()};
+  } else {
+    planBuilder = {id: null, name: '', items: []};
+  }
+  renderPlanEditor();
+}
+
+function builderAddExercise(){
+  planBuilder.name = document.getElementById('builderNameInput') ? document.getElementById('builderNameInput').value : planBuilder.name;
+  openExercisePicker({
+    currentName: '',
+    onSelect: function(chosen){
+      planBuilder.items.push(chosen);
+      renderPlanEditor();
+    }
+  });
+}
+
+function builderReplaceExercise(idx){
+  planBuilder.name = document.getElementById('builderNameInput') ? document.getElementById('builderNameInput').value : planBuilder.name;
+  openExercisePicker({
+    currentName: planBuilder.items[idx],
+    onSelect: function(chosen){
+      planBuilder.items[idx] = chosen;
+      renderPlanEditor();
+    }
+  });
+}
+
+function builderRemoveExercise(idx){
+  planBuilder.name = document.getElementById('builderNameInput') ? document.getElementById('builderNameInput').value : planBuilder.name;
+  planBuilder.items.splice(idx, 1);
+  renderPlanEditor();
+}
+
+function savePlanBuilder(){
+  const nameVal = document.getElementById('builderNameInput') ? document.getElementById('builderNameInput').value.trim() : '';
+  if(!nameVal) return alert('Wpisz nazwę planu treningowego (np. Push, Pull, Nogi lub Trening A).');
+  if(!planBuilder.items.length) return alert('Dodaj przynajmniej jedno ćwiczenie do planu.');
+  if(planBuilder.id){
+    const idx = db.customPlans.findIndex(function(p){ return p.id === planBuilder.id; });
+    if(idx !== -1){ db.customPlans[idx].name = nameVal; db.customPlans[idx].items = planBuilder.items.slice(); }
+  } else {
+    db.customPlans.push({id: 'plan_' + Date.now(), name: nameVal, items: planBuilder.items.slice()});
+  }
+  persist();
+  home();
+}
+
+function deletePlanById(planId){
+  const p = getPlan(planId);
+  if(!p) return;
+  if(confirm('Czy na pewno usunąć plan "' + p.name + '"? (Zapisana historia treningów pozostanie w zakładce Historia).')){
+    db.customPlans = db.customPlans.filter(function(x){ return x.id !== planId; });
+    persist();
+    home();
+  }
+}
+
+function renderPlanEditor(){
+  const isEdit = Boolean(planBuilder.id);
+  const nameIn = voidTag('input', 'id="builderNameInput" type="text" placeholder="np. Push, Pull, FBW A, Nogi..." value="' + esc(planBuilder.name) + '" oninput="planBuilder.name=this.value"');
+  const exListHtml = planBuilder.items.length ? planBuilder.items.map(function(ex, i){
+    return tag('div', 'class="plan-row"',
+      tag('span', '', (i + 1) + '. ' + esc(ex)) +
+      tag('button', 'class="edit-mini" onclick="builderReplaceExercise(' + i + ')"', '✎') +
+      tag('button', 'class="edit-mini danger" onclick="builderRemoveExercise(' + i + ')"', '✕')
+    );
+  }).join('') : tag('p', 'class="muted" style="margin:6px 0"', 'Brak ćwiczeń. Kliknij przycisk poniżej, aby wybrać z bazy lub wpisać własne.');
+
+  document.getElementById('view').innerHTML =
+    tag('button', 'class="secondary back" onclick="home()"', '← Wróć') +
+    tag('div', 'class="eyebrow"', isEdit ? 'EDYCJA PLANU' : 'KREATOR PLANU') +
+    tag('h1', '', isEdit ? 'Edytuj plan' : 'Nowy plan treningowy') +
+    tag('div', 'class="card"',
+      tag('div', 'class="field"', tag('label', '', '1. Nazwa planu treningowego') + nameIn) +
+      tag('div', 'class="eyebrow" style="margin-top:14px"', '2. ĆWICZENIA W PLANIE (' + planBuilder.items.length + ')') +
+      exListHtml +
+      tag('button', 'class="add-set-btn" style="margin-top:10px" onclick="builderAddExercise()"', '+ Dodaj ćwiczenie z bazy lub ręcznie')
+    ) +
+    tag('button', 'class="primary" onclick="savePlanBuilder()"', 'ZAPISZ PLAN TRENINGOWY') +
+    (isEdit ? tag('button', 'class="secondary danger" style="width:100%;margin-top:10px" onclick="deletePlanById(\'' + planBuilder.id + '\')"', '🗑 USUŃ TEN PLAN TRENINGOWY') : '');
+}
 function home(){
-  current = null; stopTimer();
-  const count = ['A','B','C','D'].reduce(function(a, k){ return a + (db.sessions[k] ? db.sessions[k].length : 0); }, 0);
+  currentPlanId = null; stopTimer();
+  const count = db.logs.length;
   const isCut = db.phase === 'cut';
 
   const hero = tag('section', 'class="hero"',
@@ -307,18 +425,32 @@ function home(){
     )
   );
 
-  const wCards = ['A','B','C','D'].map(function(k){
-    const l = latest(k);
-    return tag('button', 'class="workout" onclick="start(\'' + k + '\')"',
-      tag('div', 'class="letter"', k) +
-      tag('b', '', 'Trening ' + k) +
-      tag('small', '', db.plans[k].length + ' ćwiczeń') +
-      tag('small', '', l ? 'Ostatnio: ' + fmt(l.date) : 'Jeszcze bez zapisów')
+  const wCards = db.customPlans.map(function(p, idx){
+    const l = latestForPlan(p.id);
+    const shortTitle = p.name.length > 14 ? p.name.slice(0, 14) + '…' : p.name;
+    return tag('button', 'class="workout" onclick="start(\'' + p.id + '\')"',
+      tag('div', '',
+        tag('div', 'class="row" style="align-items:flex-start"',
+          tag('div', 'class="letter"', esc(shortTitle)) +
+          tag('span', 'class="edit-mini" onclick="event.stopPropagation();openPlanEditor(\'' + p.id + '\')"', '✎')
+        ) +
+        tag('b', 'style="display:block;margin-top:6px"', esc(p.name))
+      ) +
+      tag('div', '',
+        tag('small', '', p.items.length + ' ćwiczeń') +
+        tag('small', '', l ? 'Ostatnio: ' + fmt(l.date) : 'Jeszcze bez zapisów')
+      )
     );
   }).join('');
 
+  const addPlanCard = tag('button', 'class="workout add-new" onclick="openPlanEditor(null)"',
+    tag('div', 'class="letter"', '+') +
+    tag('b', 'style="color:var(--green);margin-top:6px"', 'Dodaj nowy plan treningowy') +
+    tag('small', '', 'Własna nazwa i ćwiczenia')
+  );
+
   const tools = tag('div', 'class="grid"',
-    tag('button', 'class="workout" onclick="progressView()"', tag('div', 'class="letter"', '📈') + tag('b', '', 'Wykres progresu') + tag('small', '', 'Tonaż i cardio A–D')) +
+    tag('button', 'class="workout" onclick="progressView()"', tag('div', 'class="letter"', '📈') + tag('b', '', 'Wykres progresu') + tag('small', '', 'Tonaż i cardio')) +
     tag('button', 'class="workout" onclick="historyView()"', tag('div', 'class="letter"', '↗') + tag('b', '', 'Historia i analiza') + tag('small', '', 'Porównania treningów')) +
     tag('button', 'class="workout" onclick="timerView()"', tag('div', 'class="letter"', '◷') + tag('b', '', 'Stoper przerw') + tag('small', '', 'Odliczanie odpoczynku')) +
     tag('button', 'class="workout" onclick="weightView()"', tag('div', 'class="letter"', '⚖') + tag('b', '', 'Waga ciała') + tag('small', '', 'Pomiary w czasie')) +
@@ -327,19 +459,20 @@ function home(){
 
   document.getElementById('view').innerHTML =
     hero +
-    tag('div', 'class="row section"', tag('h2', '', 'Wybierz trening') + tag('span', 'class="tag"', count + ' zapisanych')) +
-    tag('div', 'class="grid"', wCards) +
+    tag('div', 'class="row section"', tag('h2', '', 'Twoje plany treningowe') + tag('span', 'class="tag"', count + ' zapisanych')) +
+    tag('div', 'class="grid"', wCards + addPlanCard) +
     tag('div', 'class="section"', tag('h2', '', 'Twoje narzędzia') + tools);
 }
 
-function analysisView(code, sessionId){
-  current = null; stopTimer();
-  const list = db.sessions[code] || [];
-  const idx = list.findIndex(function(s){ return s.id === sessionId; });
+function analysisView(logId){
+  currentPlanId = null; stopTimer();
+  const idx = db.logs.findIndex(function(s){ return s.id === logId; });
   if(idx === -1) return home();
-  const sessionObj = list[idx];
-  const prevSession = list[idx + 1] || null;
-  const report = analyzeWorkout(code, sessionObj, prevSession);
+  const sessionObj = db.logs[idx];
+  const prevSession = db.logs.slice(idx + 1).find(function(s){
+    return s.planId === sessionObj.planId || s.planName === sessionObj.planName;
+  }) || null;
+  const report = analyzeWorkout(sessionObj, prevSession);
   const isCut = report.phase === 'cut';
 
   const notesHtml = report.exNotes.length ? report.exNotes.map(function(n){
@@ -352,20 +485,21 @@ function analysisView(code, sessionId){
 
   document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Ekran główny') +
-    tag('div', 'class="row"', tag('div', '', tag('div', 'class="eyebrow"', 'ANALIZA TRENINGU ' + code) + tag('h1', '', 'Podsumowanie')) + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(report.phase))) +
+    tag('div', 'class="row"', tag('div', '', tag('div', 'class="eyebrow"', 'ANALIZA: ' + esc(sessionObj.planName || 'TRENING')) + tag('h1', '', 'Podsumowanie')) + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(report.phase))) +
     tag('p', 'class="muted"', fmt(sessionObj.date) + ' • Tonaż: ' + tag('b', '', calcSessionVolume(sessionObj) + ' kg') + ' • Cardio: ' + tag('b', '', (sessionObj.cardio || 0) + ' min')) +
     tag('div', 'class="card ai-box ' + (isCut ? 'cut' : '') + '"', tag('div', 'class="eyebrow"', 'WERDYKT ANALIZY') + tag('strong', 'style="font-size:17px;display:block;margin-bottom:8px"', esc(report.headline)) + tag('p', 'style="margin:0;font-size:14px"', esc(report.summary))) +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'PORÓWNANIE ĆWICZEŃ') + notesHtml) +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'WSKAZÓWKA') + tag('p', 'style="margin:0;font-size:14px"', esc(report.coachTip))) +
     tag('button', 'class="primary" onclick="progressView()"', 'ZOBACZ WYKRES PROGRESU 📈');
 }
+
 function setChartMetric(m){ chartMetric = m; progressView(); }
 
 function progressView(){
-  current = null; stopTimer();
-  let all = [];
-  ['A','B','C','D'].forEach(function(k){ (db.sessions[k] || []).forEach(function(s){ all.push({id: s.id, date: s.date, code: k, volume: calcSessionVolume(s), cardioVal: Number(s.cardio) || 0}); }); });
-  all.sort(function(a, b){ return new Date(a.date) - new Date(b.date); });
+  currentPlanId = null; stopTimer();
+  const all = db.logs.slice().sort(function(a, b){ return new Date(a.date) - new Date(b.date); }).map(function(s){
+    return {id: s.id, date: s.date, code: (s.planName || 'T').slice(0, 6), volume: calcSessionVolume(s), cardioVal: Number(s.cardio) || 0};
+  });
   const totalVolume = all.reduce(function(sum, s){ return sum + s.volume; }, 0);
   const totalCardio = all.reduce(function(sum, s){ return sum + s.cardioVal; }, 0);
 
@@ -379,7 +513,7 @@ function progressView(){
 
   let chartHtml = tag('p', 'class="muted" style="padding:18px 0;text-align:center"', 'Brak danych do wykresu.');
   if(points.length > 0){
-    const padL = 28, padR = 28, padT = 32, padB = 38, stepX = 58, h = 210;
+    const padL = 28, padR = 28, padT = 32, padB = 38, stepX = 64, h = 210;
     const w = Math.max(310, padL + padR + (points.length - 1) * stepX);
     const vals = points.map(function(p){ return p.val; });
     const minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals), span = (maxV - minV) || (maxV || 1);
@@ -390,7 +524,7 @@ function progressView(){
     const dots = coords.map(function(c){
       return voidTag('circle', 'cx="' + c.x + '" cy="' + c.y + '" r="5" fill="#0d1015" stroke="' + color + '" stroke-width="3"') +
         tag('text', 'x="' + c.x + '" y="' + (c.y - 11) + '" fill="#f3f5f7" font-size="11" font-weight="700" text-anchor="middle"', String(c.val)) +
-        (c.code ? tag('text', 'x="' + c.x + '" y="' + (h - 20) + '" fill="' + color + '" font-size="11" font-weight="800" text-anchor="middle"', c.code) : '') +
+        (c.code ? tag('text', 'x="' + c.x + '" y="' + (h - 20) + '" fill="' + color + '" font-size="10" font-weight="800" text-anchor="middle"', esc(c.code)) : '') +
         tag('text', 'x="' + c.x + '" y="' + (h - 6) + '" fill="#9ba7b5" font-size="10" text-anchor="middle"', c.label);
     }).join('');
     const svg = tag('svg', 'width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="display:block"',
@@ -415,9 +549,8 @@ function progressView(){
       tag('div', 'class="stat-box"', tag('b', '', totalCardio + ' min') + tag('span', '', 'Łączne cardio'))
     );
 }
-
 function motivationView(){
-  current = null; stopTimer();
+  currentPlanId = null; stopTimer();
   const ytId = 'xR-E2pwgFJo';
   const embedUrl = ['https://', 'youtube.com', '/embed/', ytId, '?rel=0&playsinline=1'].join('');
   const watchUrl = ['https://', 'youtube.com', '/watch?v=', ytId].join('');
@@ -428,9 +561,13 @@ function motivationView(){
     tag('a', 'href="' + watchUrl + '" target="_blank" rel="noopener" style="text-decoration:none;display:block;margin-top:12px"', tag('button', 'class="secondary" style="width:100%"', 'Otwórz bezpośrednio w YouTube ↗'));
 }
 
-function start(code){
-  current = code; const prev = latest(code); draft = {}; draftModes = {};
-  db.plans[code].forEach(function(name, i){
+function start(planId){
+  const plan = getPlan(planId);
+  if(!plan) return home();
+  currentPlanId = planId;
+  const prev = latestForPlan(planId);
+  draft = {}; draftModes = {};
+  plan.items.forEach(function(name, i){
     const p = prev && prev.items && prev.items[i];
     draftModes[i] = (p && p.mode) || detectExerciseMode(name);
     draft[i] = (p && Array.isArray(p.sets) && p.sets.length > 0)
@@ -442,10 +579,12 @@ function start(code){
 function addSet(exIdx){ const l = draft[exIdx][draft[exIdx].length - 1]; draft[exIdx].push({weight: l ? l.weight : '', reps: l ? l.reps : ''}); renderWorkout(); }
 function removeSet(exIdx, setIdx){ if(draft[exIdx].length <= 1) return; draft[exIdx].splice(setIdx, 1); renderWorkout(); }
 function editExerciseInline(idx){
+  const plan = getPlan(currentPlanId);
+  if(!plan) return;
   openExercisePicker({
-    currentName: db.plans[current][idx],
+    currentName: plan.items[idx],
     onSelect: function(next){
-      db.plans[current][idx] = next;
+      plan.items[idx] = next;
       draftModes[idx] = detectExerciseMode(next);
       persist();
       renderWorkout();
@@ -466,9 +605,12 @@ function formatPrev(item, modeOverride){
   }
   return (item.weight || '-') + ' kg x ' + (item.reps || '-');
 }
+
 function renderWorkout(){
-  const code = current, prev = latest(code), isCut = db.phase === 'cut';
-  const cardsHtml = db.plans[code].map(function(name, i){
+  const plan = getPlan(currentPlanId);
+  if(!plan) return home();
+  const prev = latestForPlan(plan.id), isCut = db.phase === 'cut';
+  const cardsHtml = plan.items.map(function(name, i){
     const mode = draftModes[i] || detectExerciseMode(name);
     const old = prev && prev.items && prev.items[i];
     const sets = draft[i];
@@ -508,8 +650,8 @@ function renderWorkout(){
 
   document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Wróć') +
-    tag('div', 'class="row"', tag('div', '', tag('div', 'class="eyebrow"', 'PLAN TRENINGOWY') + tag('h1', '', 'Trening ' + code)) + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(db.phase))) +
-    tag('p', 'class="muted"', prev ? 'Poprzedni zapis: ' + fmt(prev.date) : 'Pierwszy zapis tego treningu.') +
+    tag('div', 'class="row"', tag('div', '', tag('div', 'class="eyebrow"', 'PLAN TRENINGOWY') + tag('h1', '', esc(plan.name))) + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(db.phase))) +
+    tag('p', 'class="muted"', prev ? 'Poprzedni zapis: ' + fmt(prev.date) : 'Pierwszy zapis tego planu.') +
     cardsHtml +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'CARDIO PO TRENINGU') + tag('div', 'class="field"', tag('label', '', 'Czas cardio (minuty) – opcjonalnie') + cardioInput)) +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'WAGA CIAŁA') + tag('div', 'class="field"', tag('label', '', 'Waga (kg) – opcjonalnie') + weightInput)) +
@@ -517,8 +659,9 @@ function renderWorkout(){
 }
 
 function saveSession(){
-  const code = current;
-  const items = db.plans[code].map(function(name, i){
+  const plan = getPlan(currentPlanId);
+  if(!plan) return;
+  const items = plan.items.map(function(name, i){
     const mode = draftModes[i] || detectExerciseMode(name);
     return {
       name: name, mode: mode,
@@ -534,39 +677,37 @@ function saveSession(){
   const bw = document.getElementById('sessionWeight') ? document.getElementById('sessionWeight').value : '';
   const cardioVal = document.getElementById('sessionCardio') ? document.getElementById('sessionCardio').value : '';
   const id = Date.now();
-  db.sessions[code].unshift({id: id, date: date, phase: db.phase, items: items, cardio: cardioVal !== '' ? Number(cardioVal) : 0, bodyweight: bw ? Number(bw) : null});
+  db.logs.unshift({id: id, planId: plan.id, planName: plan.name, date: date, phase: db.phase, items: items, cardio: cardioVal !== '' ? Number(cardioVal) : 0, bodyweight: bw ? Number(bw) : null});
   if(bw) db.bodyweight.unshift({date: date, weight: Number(bw)});
   persist();
-  analysisView(code, id);
+  analysisView(id);
 }
 
 function historyView(){
-  current = null; stopTimer();
-  let all = [];
-  ['A','B','C','D'].forEach(function(k){ (db.sessions[k] || []).forEach(function(s){ all.push({id: s.id, date: s.date, phase: s.phase, items: s.items, cardio: s.cardio, code: k}); }); });
-  all.sort(function(a, b){ return new Date(b.date) - new Date(a.date); });
+  currentPlanId = null; stopTimer();
+  const all = db.logs.slice().sort(function(a, b){ return new Date(b.date) - new Date(a.date); });
   const listHtml = all.length ? all.map(function(s){
     const itemsHtml = (s.items || []).map(function(it){ return tag('div', 'class="notice"', tag('b', '', esc(it.name) + ':') + ' ' + esc(formatPrev(it))); }).join('');
     return tag('div', 'class="historyitem"',
-      tag('div', 'class="row"', tag('strong', '', 'Trening ' + s.code + ' (' + phaseLabel(s.phase || 'bulk') + ')') + tag('span', 'class="tag"', fmt(s.date))) +
+      tag('div', 'class="row"', tag('strong', '', esc(s.planName || 'Trening') + ' (' + phaseLabel(s.phase || 'bulk') + ')') + tag('span', 'class="tag"', fmt(s.date))) +
       itemsHtml +
       tag('div', 'class="notice"', tag('b', '', 'Podsumowanie:') + ' Tonaż ' + calcSessionVolume(s) + ' kg • Cardio: ' + (s.cardio || 0) + ' min') +
-      tag('div', 'class="row" style="margin-top:10px"', tag('button', 'class="secondary" style="flex:1" onclick="analysisView(\'' + s.code + '\',' + s.id + ')"', '📊 Analiza') + tag('button', 'class="secondary danger" onclick="deleteSession(\'' + s.code + '\',' + s.id + ')"', 'Usuń'))
+      tag('div', 'class="row" style="margin-top:10px"', tag('button', 'class="secondary" style="flex:1" onclick="analysisView(' + s.id + ')"', '📊 Analiza') + tag('button', 'class="secondary danger" onclick="deleteSession(' + s.id + ')"', 'Usuń'))
     );
   }).join('') : tag('div', 'class="card muted"', 'Brak zapisanych treningów.');
   document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Historia') + listHtml;
 }
 
-function deleteSession(code, id){ if(confirm('Usunąć ten trening?')){ db.sessions[code] = db.sessions[code].filter(function(x){ return x.id !== id; }); persist(); historyView(); } }
+function deleteSession(id){ if(confirm('Usunąć ten trening z historii?')){ db.logs = db.logs.filter(function(x){ return x.id !== id; }); persist(); historyView(); } }
 function weightView(){
-  current = null; stopTimer(); const list = db.bodyweight;
+  currentPlanId = null; stopTimer(); const list = db.bodyweight;
   const bwIn = voidTag('input', 'id="bwInput" type="number" step="0.1" inputmode="decimal" placeholder="np. 82.5"');
   const rows = list.map(function(x){ return tag('div', 'class="historyitem row"', tag('b', '', x.weight + ' kg') + tag('span', 'class="notice"', fmt(x.date))); }).join('');
   document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Waga ciała') + tag('div', 'class="card"', tag('div', 'class="field"', tag('label', '', 'Nowy pomiar (kg)') + bwIn) + tag('button', 'class="primary" onclick="addWeight()"', 'ZAPISZ POMIAR')) + rows;
 }
 function addWeight(){ const v = Number(document.getElementById('bwInput').value); if(!v) return alert('Wpisz wagę.'); db.bodyweight.unshift({date: new Date().toISOString(), weight: v}); persist(); weightView(); }
 function timerView(){
-  current = null;
+  currentPlanId = null;
   document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Stoper przerw') +
     tag('div', 'class="card"', tag('div', 'class="timer" id="clock"', clock(timerLeft)) +
       tag('div', 'class="timercontrols"', tag('button', 'class="secondary" onclick="setTimer(60)"', '60 s') + tag('button', 'class="secondary" onclick="setTimer(90)"', '90 s') + tag('button', 'class="secondary" onclick="setTimer(120)"', '120 s')) +
@@ -579,29 +720,16 @@ function toggleTimer(){ const b = document.getElementById('timerToggle'); if(tim
 function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
 function resetTimer(){ stopTimer(); timerLeft = 90; updateClock(); const b = document.getElementById('timerToggle'); if(b) b.textContent = 'START'; }
 
-function setPlanTab(code){ editPlanTab = code; backupView(); }
-function updatePlanItem(idx, val){ db.plans[editPlanTab][idx] = val; persist(); }
-function removePlanItem(idx){ if(db.plans[editPlanTab].length > 1 && confirm('Usunąć?')){ db.plans[editPlanTab].splice(idx, 1); persist(); backupView(); } }
-function addPlanItem(){
-  openExercisePicker({
-    currentName: '',
-    onSelect: function(next){
-      db.plans[editPlanTab].push(next);
-      persist();
-      backupView();
-    }
-  });
-}
-function resetDefaultPlans(){ if(confirm('Przywrócić domyślne plany?')){ db.plans = cloneDefaultPlans(); persist(); backupView(); } }
-
 function backupView(){
-  current = null; stopTimer();
-  const list = db.plans[editPlanTab];
-  const tabsHtml = ['A','B','C','D'].map(function(k){ return tag('button', 'class="' + (editPlanTab === k ? 'active' : '') + '" onclick="setPlanTab(\'' + k + '\')"', 'Plan ' + k); }).join('');
-  const rowsHtml = list.map(function(name, i){
-    const inp = voidTag('input', 'type="text" value="' + esc(name) + '" onchange="updatePlanItem(' + i + ',this.value)"');
-    return tag('div', 'class="plan-row"', inp + tag('button', 'class="secondary danger" onclick="removePlanItem(' + i + ')"', '✕'));
-  }).join('');
+  currentPlanId = null; stopTimer();
+  const plansListHtml = db.customPlans.length ? db.customPlans.map(function(p){
+    return tag('div', 'class="plan-row"',
+      tag('span', '', tag('b', '', esc(p.name)) + ' (' + p.items.length + ' ćw.)') +
+      tag('button', 'class="edit-mini" onclick="openPlanEditor(\'' + p.id + '\')"', 'Edytuj') +
+      tag('button', 'class="edit-mini danger" onclick="deletePlanById(\'' + p.id + '\')"', '✕')
+    );
+  }).join('') : tag('p', 'class="muted" style="margin-top:0"', 'Brak utworzonych planów treningowych.');
+
   const fileIn = voidTag('input', 'type="file" id="importFile" accept="application/json" style="margin-top:12px"');
   const accBox = currentUser
     ? tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'KONTO W CHMURZE') + tag('p', 'class="muted" style="margin-top:0"', 'Zalogowano: ' + esc(currentUser.email)) + tag('button', 'class="secondary danger" style="width:100%" onclick="doLogout()"', 'WYLOGUJ SIĘ'))
@@ -609,41 +737,35 @@ function backupView(){
 
   document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Ustawienia') + accBox +
-    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'EDYCJA PLANÓW') + tag('div', 'class="tabs"', tabsHtml) + rowsHtml +
-      tag('div', 'class="row" style="margin-top:10px"', tag('button', 'class="secondary" style="flex:1" onclick="addPlanItem()"', '+ Dodaj ćwiczenie') + tag('button', 'class="secondary danger" onclick="resetDefaultPlans()"', 'Resetuj'))) +
+    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'TWOJE PLANY TRENINGOWE') + plansListHtml +
+      tag('button', 'class="add-set-btn" style="margin-top:8px" onclick="openPlanEditor(null)"', '+ Dodaj nowy plan treningowy')) +
     tag('div', 'class="card"', tag('b', '', 'Kopia zapasowa (plik)') + tag('button', 'class="primary" onclick="exportData()"', 'POBIERZ KOPIĘ') + fileIn + tag('button', 'class="primary" onclick="importData()"', 'PRZYWRÓĆ DANE'));
 }
 
 function exportData(){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], {type: 'application/json'})); a.download = 'gym-tracker-kopia.json'; a.click(); }
-function importData(){ const f = document.getElementById('importFile').files[0]; if(!f) return alert('Wybierz plik.'); const r = new FileReader(); r.onload = function(){ try{ const x = JSON.parse(r.result); if(!x.sessions) throw Error(); db = x; persist(); home(); }catch(e){ alert('Błędny plik.'); } }; r.readAsText(f); }
-
-document.getElementById('settingsBtn').onclick = backupView;
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(function(){});
+function importData(){ const f = document.getElementById('importFile').files[0]; if(!f) return alert('Wybierz plik.'); const r = new FileReader(); r.onload = function(){ try{ const x = JSON.parse(r.result); db = normalizeDb(x); persist(); home(); }catch(e){ alert('Błędny plik.'); } }; r.readAsText(f); }
 
 async function forceRefresh(){
   setSyncBadge('↻ ...', false);
   if(sb && currentUser) await pullCloud();
-  if('caches' in window){
-    const keys = await caches.keys();
-    await Promise.all(keys.map(function(k){ return caches.delete(k); }));
-  }
-  if('serviceWorker' in navigator){
-    const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map(function(r){ return r.update(); }));
-  }
+  if('caches' in window){ const keys = await caches.keys(); await Promise.all(keys.map(function(k){ return caches.delete(k); })); }
+  if('serviceWorker' in navigator){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(function(r){ return r.update(); })); }
   location.reload();
 }
 
+document.getElementById('settingsBtn').onclick = backupView;
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(function(){});
+
 async function initApp(){
-  if(sb){
-    const res = await sb.auth.getSession();
-    if(res.data && res.data.session && res.data.session.user){
-      currentUser = res.data.session.user;
-      await pullCloud();
-      return home();
-    }
+  if(offlineSkip){ setSyncBadge('Lokalnie', false); return home(); }
+  if(!sb) return authView();
+  const res = await sb.auth.getSession();
+  if(res.data && res.data.session && res.data.session.user){
+    currentUser = res.data.session.user;
+    home();
+    pullCloud().then(function(){ if(!currentPlanId) home(); });
+    return;
   }
-  if(offlineSkip) return home();
   authView();
 }
 initApp();
