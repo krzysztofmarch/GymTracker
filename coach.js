@@ -382,9 +382,153 @@ window.GymCoach = (function(){
         tag('button', 'class="primary" onclick="window._ncSave()"', isEn ? 'CALCULATE & SAVE TARGET' : 'OBLICZ I ZAPISZ CEL KALORYCZNY')
       );
   }
+  function calcSessionExp(session){
+    const phase = session.phase || 'bulk';
+    const isCut = phase === 'cut';
+    let tonnage = 0;
+    let totalReps = 0;
+    let timeSec = 0;
+
+    (session.items || []).forEach(function(it){
+      const mode = it.mode || 'weight';
+      (it.sets || []).forEach(function(s){
+        const w = Number(s.weight) || 0;
+        const r = Number(s.reps) || 0;
+        if(mode === 'weight'){
+          tonnage += w * r;
+          totalReps += r;
+        } else if(mode === 'reps'){
+          totalReps += r;
+        } else if(mode === 'time'){
+          timeSec += w;
+        }
+      });
+    });
+
+    const cardioMin = Number(session.cardio) || 0;
+    const baseBonus = 100;
+    let ptsTonnage = 0, ptsReps = 0, ptsCardio = 0;
+
+    if(isCut){
+      ptsTonnage = Math.round(tonnage / 30);
+      ptsReps = Math.round(totalReps * 5 + (timeSec / 5));
+      ptsCardio = Math.round(cardioMin * 22);
+    } else {
+      ptsTonnage = Math.round(tonnage / 15);
+      ptsReps = Math.round(totalReps * 2 + (timeSec / 8));
+      ptsCardio = Math.round(cardioMin * 8);
+    }
+
+    const total = baseBonus + ptsTonnage + ptsReps + ptsCardio;
+    return {
+      total: total,
+      base: baseBonus,
+      tonnage: ptsTonnage,
+      reps: ptsReps,
+      cardio: ptsCardio,
+      phase: phase
+    };
+  }
+
+  function getLevelState(logs){
+    let totalExp = 0;
+    const breakdown = (logs || []).map(function(s){
+      const xp = calcSessionExp(s);
+      totalExp += xp.total;
+      return { session: s, xp: xp };
+    });
+
+    let level = 1;
+    let expIntoLevel = totalExp;
+    let reqForNext = 1000;
+
+    while(expIntoLevel >= reqForNext){
+      expIntoLevel -= reqForNext;
+      level++;
+      reqForNext = 1000 + (level - 1) * 350;
+    }
+
+    const pct = Math.min(100, Math.round((expIntoLevel / reqForNext) * 100));
+    return {
+      level: level,
+      totalExp: totalExp,
+      expIntoLevel: expIntoLevel,
+      reqForNext: reqForNext,
+      pct: pct,
+      breakdown: breakdown
+    };
+  }
+
+  function getRankTitle(lvl, isEn){
+    if(lvl >= 25) return isEn ? 'Iron Legend' : 'Legenda Żelaza';
+    if(lvl >= 18) return isEn ? 'Apex Titan' : 'Tytan Siłowni';
+    if(lvl >= 12) return isEn ? 'Heavy Lifter' : 'Żelazny Wojownik';
+    if(lvl >= 7) return isEn ? 'Dedicated Athlete' : 'Zaawansowany Zawodnik';
+    if(lvl >= 3) return isEn ? 'Gym Regular' : 'Bywalec Siłowni';
+    return isEn ? 'Iron Rookie' : 'Początkujący (Rookie)';
+  }
+
+  function renderLevelView(ctx){
+    const db = ctx.db, isEn = ctx.isEn, tag = ctx.tag, esc = ctx.esc, fmt = ctx.fmt;
+    const state = getLevelState(db.logs || []);
+    const rank = getRankTitle(state.level, isEn);
+
+    const barHtml = tag('div', 'style="width:100%;height:14px;background:#0e131a;border:1px solid #2b3441;border-radius:99px;overflow:hidden;margin:12px 0 8px"',
+      tag('div', 'style="width:' + state.pct + '%;height:100%;background:linear-gradient(90deg,#a3e635,#38bdf8);border-radius:99px;transition:.3s"', '')
+    );
+
+    const recentHtml = state.breakdown.length ? state.breakdown.slice(0, 15).map(function(item){
+      const s = item.session, xp = item.xp;
+      const isCut = xp.phase === 'cut';
+      return tag('div', 'class="historyitem"',
+        tag('div', 'class="row"',
+          tag('strong', '', esc(s.planName || (isEn ? 'Workout' : 'Trening')) + ' ' + tag('span', 'class="muted" style="font-weight:400;font-size:12px"', '(' + fmt(s.date) + ')')) +
+          tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', '+' + xp.total + ' EXP')
+        ) +
+        tag('div', 'class="notice" style="margin-top:6px"',
+          (isEn
+            ? 'Mode: <b>' + (isCut ? 'CUT' : 'BULK') + '</b> • Volume: +' + xp.tonnage + ' XP • Reps: +' + xp.reps + ' XP • Cardio: +' + xp.cardio + ' XP • Bonus: +' + xp.base + ' XP'
+            : 'Tryb: <b>' + (isCut ? 'REDUKCJA' : 'MASA') + '</b> • Tonaż: +' + xp.tonnage + ' XP • Powt.: +' + xp.reps + ' XP • Cardio: +' + xp.cardio + ' XP • Bonus: +' + xp.base + ' XP')
+        )
+      );
+    }).join('') : tag('div', 'class="card muted"', isEn ? 'Finish your first workout to earn EXP and level up!' : 'Zakończ pierwszy trening, aby zdobyć punkty EXP i wbić wyższy poziom!');
+
+    document.getElementById('view').innerHTML =
+      tag('button', 'class="secondary back" onclick="home()"', isEn ? '← Back' : '← Wróć') +
+      tag('div', 'class="eyebrow"', isEn ? 'CHARACTER PROGRESSION' : 'ROZWÓJ POSTACI') +
+      tag('h1', '', isEn ? 'Level & EXP' : 'Poziom i EXP') +
+      tag('section', 'class="hero"',
+        tag('div', 'class="row"',
+          tag('div', '',
+            tag('div', 'style="font-size:12px;color:#9ba7b5;font-weight:800;letter-spacing:1px"', esc(rank.toUpperCase())) +
+            tag('div', 'style="font-size:40px;font-weight:900;color:#a3e635;line-height:1.1;margin-top:4px"', 'LVL ' + state.level)
+          ) +
+          tag('span', 'class="tag"', state.totalExp.toLocaleString(isEn ? 'en-US' : 'pl-PL') + ' TOTAL EXP')
+        ) +
+        barHtml +
+        tag('div', 'class="row" style="font-size:13px;color:#9ba7b5"',
+          tag('span', '', state.expIntoLevel.toLocaleString(isEn ? 'en-US' : 'pl-PL') + ' / ' + state.reqForNext.toLocaleString(isEn ? 'en-US' : 'pl-PL') + ' EXP (' + state.pct + '%)') +
+          tag('span', '', (isEn ? 'Next: LVL ' : 'Następny: LVL ') + (state.level + 1))
+        )
+      ) +
+      tag('div', 'class="card"',
+        tag('div', 'class="eyebrow"', isEn ? 'HOW EXP IS CALCULATED' : 'ZASADY NALICZANIA EXP') +
+        tag('p', 'class="muted" style="margin:0 0 6px;font-size:13px"', isEn
+          ? '💪 <b>Bulking Mode:</b> High EXP multiplier for heavy tonnage (1 XP / 15 kg) + reps & completion bonus.'
+          : '💪 <b>Okres Masowy:</b> Wysoki mnożnik za ciężar i tonaż (1 XP / 15 kg) + powtórzenia oraz bonus za trening.') +
+        tag('p', 'class="muted" style="margin:0;font-size:13px"', isEn
+          ? '🔥 <b>Cutting Mode:</b> High EXP multiplier for cardio (22 XP / min) & high-rep endurance sets (5 XP / rep).'
+          : '🔥 <b>Redukcja:</b> Wysoki mnożnik za cardio (22 XP / min) oraz wysoką liczbę powtórzeń (5 XP / powt.).')
+      ) +
+      tag('div', 'class="section"',
+        tag('h2', '', isEn ? 'EXP History per Workout' : 'Zdobyte EXP za treningi') +
+        recentHtml
+      );
+  }
 
   return {
     analyzeSessionAdvanced: analyzeSessionAdvanced,
-    renderCalorieTool: renderCalorieTool
+    renderCalorieTool: renderCalorieTool,
+    renderLevelView: renderLevelView
   };
 })();
