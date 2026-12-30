@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777;--blue:#38bdf8;--amber:#f59e0b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{max-width:680px;margin:auto;padding:18px 16px 36px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}.brand{font-weight:900;letter-spacing:1.6px;font-size:18px}.brand span{color:var(--green)}.top-actions{display:flex;gap:8px;align-items:center}.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 12px;font-weight:800;font-size:13px}
+button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}.app{max-width:680px;margin:auto;padding:18px 16px 36px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}.brand{font-weight:900;letter-spacing:1.6px;font-size:18px}.brand span{color:var(--green)}.top-actions{display:flex;gap:8px;align-items:center}.iconbtn{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 12px;font-weight:800;font-size:13px;text-decoration:none;color:var(--txt)}
 h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--muted);margin:0 0 10px}
 .hero{background:linear-gradient(135deg,#202a35,#151b23);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:22px}.hero p{margin:7px 0 0;color:var(--muted);font-size:14px}
 .phase-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
@@ -27,7 +27,6 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:13px}
 .ex-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
 .edit-mini{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:12px;color:var(--muted);flex-shrink:0}
-.edit-mini:active{border-color:var(--green);color:var(--green)}
 .set-row{display:grid;grid-template-columns:58px 1fr 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}
 .set-row.single{grid-template-columns:58px 1fr 36px}
 .set-label{font-size:13px;font-weight:700;color:var(--muted)}
@@ -43,10 +42,9 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .tag.amber{background:#2d2111;color:var(--amber)}
 .primary{width:100%;background:var(--green);color:#12170c;font-weight:900;border-radius:14px;padding:16px;margin-top:12px}.secondary{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.danger{color:var(--red)}.back{margin-bottom:18px}.section{margin:22px 0}.historyitem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0}.historyitem strong{display:block;margin-bottom:5px}
 .timer{font-size:48px;font-weight:900;text-align:center;padding:18px 0;font-variant-numeric:tabular-nums}.timercontrols{display:flex;gap:8px}.timercontrols button{flex:1}
-.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}.hidden{display:none!important}
+.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
 .plan-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .plan-row input{flex:1;background:#0e131a;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--txt);outline:none}
-.plan-row input:focus{border-color:var(--green)}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tabs button{flex:1;padding:10px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--muted);font-size:13px}
 .tabs button.active{border-color:var(--green);color:var(--green);background:var(--green2)}
@@ -70,438 +68,63 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 <header class="top">
   <div class="brand">GYM <span>TRACKER</span></div>
   <div class="top-actions">
-    <button class="iconbtn" id="langBtn" aria-label="Language">PL ⇄ EN</button>
-    <button class="iconbtn" id="settingsBtn" aria-label="Settings">⚙</button>
+    <a class="iconbtn" href="index-en.html">PL ⇄ EN</a>
+    <button class="iconbtn" id="settingsBtn">⚙</button>
   </div>
 </header>
 <div id="view"></div>
 </main>
 <script>
-const DEFAULT_PLANS_PL = {
-  "A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"],
-  "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"],
-  "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"],
-  "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]
-};
-
-const DEFAULT_PLANS_EN = {
-  "A": ["Shoulders – Seated Dumbbell Lateral Raises", "Shoulders – Seated Dumbbell Overhead Press", "Chest – Pec Deck Fly (Machine)", "Chest – Chest Press Machine", "Legs – Smith Machine Front Squat", "Biceps – Standing Barbell Curl (21s Method)"],
-  "B": ["Back – Bent-Over Overhand Barbell Row", "Back – Dumbbell Row", "Rear Delts – Reverse Pec Deck Fly", "Triceps – Bench Dips", "Legs – Lying/Seated Leg Curl Machine", "Abs – Floor Crunches", "Plank"],
-  "C": ["Chest – Incline Dumbbell Bench Press", "Cable Crossover – Low-to-High Chest Press", "Shoulders – Seated Dumbbell Overhead Press", "Shoulders – Chest-Supported Seated Dumbbell Front Raises", "Legs – Bulgarian Split Squat", "Biceps – Preacher Dumbbell Curl", "Abs – Dead Bug"],
-  "D": ["Legs – Long Walking Lunges", "Legs – Dumbbell Stiff-Leg Deadlift", "Back – Rope Straight-Arm Pulldown", "Back – Wide-Grip Lat Pulldown", "Triceps – Seated Overhead Dumbbell Extension", "Calves – Calf Raise Machine", "Abs – Floor Crunches"]
-};
-
-const EX_MAP_PL_TO_EN = {};
-const EX_MAP_EN_TO_PL = {};
-['A','B','C','D'].forEach(function(k){
-  DEFAULT_PLANS_PL[k].forEach(function(plName, i){
-    const enName = DEFAULT_PLANS_EN[k][i];
-    EX_MAP_PL_TO_EN[plName] = enName;
-    EX_MAP_EN_TO_PL[enName] = plName;
-  });
-});
-
-const I18N = {
-  pl: {
-    currentStage: 'AKTUALNY ETAP',
-    readyTitle: 'Gotowy na trening?',
-    readySub: 'Wybierz swój aktualny okres, aby analiza dopasowała wnioski do celu:',
-    bulkTitle: '💪 Okres masowy',
-    bulkSub: 'Progres siły i objętości',
-    cutTitle: '🔥 Redukcja',
-    cutSub: 'Obrona siły i cardio',
-    phaseBulk: 'OKRES MASOWY',
-    phaseCut: 'REDUKCJA',
-    chooseWorkout: 'Wybierz trening',
-    savedCount: function(n){ return n + ' zapisanych'; },
-    workoutName: function(k){ return 'Trening ' + k; },
-    exCount: function(n){ return n + ' ćwiczeń'; },
-    lastDate: function(d){ return 'Ostatnio: ' + d; },
-    noLogsYet: 'Jeszcze bez zapisów',
-    yourTools: 'Twoje narzędzia',
-    toolChart: 'Wykres progresu',
-    toolChartSub: 'Tonaż i cardio A–D',
-    toolHistory: 'Historia i analiza',
-    toolHistorySub: 'Porównania treningów',
-    toolTimer: 'Stoper przerw',
-    toolTimerSub: 'Odliczanie odpoczynku',
-    toolWeight: 'Waga ciała',
-    toolWeightSub: 'Pomiary w czasie',
-    toolMotivation: 'MOTYWACJA',
-    toolMotivationSub: 'Zastrzyk energii przed serią',
-    localNotice: 'Dane są przechowywane lokalnie w tej przeglądarce na tym telefonie. W ustawieniach (⚙) wyeksportujesz kopię zapasową.',
-    backHome: '← Ekran główny',
-    back: '← Wróć',
-    analysisHeader: function(k){ return 'ANALIZA TRENINGU ' + k; },
-    summaryTitle: 'Podsumowanie',
-    tonnageLabel: 'Tonaż',
-    cardioLabel: 'Cardio',
-    weightLabel: 'Waga',
-    verdictHeader: 'WERDYKT ANALIZY',
-    compareHeader: 'PORÓWNANIE ĆWICZEŃ',
-    noCompareData: 'Brak wypełnionych ćwiczeń do porównania.',
-    nextTipHeader: 'WSKAZÓWKA NA KOLEJNY TRENING',
-    seeChartBtn: 'ZOBACZ WYKRES PROGRESU 📈',
-    resultsHeader: 'ANALIZA WYNIKÓW',
-    chartTitle: 'Wykres progresu',
-    chartSub: 'Wspólne zestawienie wszystkich treningów A, B, C i D.',
-    tabVolume: 'Tonaż (kg)',
-    tabCardio: 'Cardio (min)',
-    tabWeight: 'Waga (kg)',
-    chartVolTitle: 'TONAŻ Z ĆWICZEŃ Z OBCIĄŻENIEM (BEZ BRZUCHA/MASY CIAŁA)',
-    chartCardioTitle: 'CZAS CARDIO PO KAŻDYM TRENINGU (MINUTY)',
-    chartWeightTitle: 'ZMIANA WAGI CIAŁA W CZASIE',
-    noChartData: 'Brak danych do narysowania wykresu. Zakończ swój pierwszy trening!',
-    statWorkouts: 'Treningów',
-    statTotalVol: 'Łączny tonaż',
-    statTotalCardio: 'Łączne cardio',
-    recentChartSessions: 'Ostatnie sesje na wykresie',
-    analysisBtn: 'Analiza',
-    mindsetHeader: 'NASTAWIENIE',
-    motivationTitle: 'Motywacja',
-    motivationSub: 'Włącz, zanim podejdziesz do sztangi.',
-    openYtBtn: 'Otwórz bezpośrednio w YouTube ↗',
-    ytNetNotice: 'Odtworzenie wideo wymaga połączenia z internetem.',
-    planHeader: 'PLAN TRENINGOWY',
-    prevLog: function(d){ return 'Poprzedni zapis: ' + d; },
-    firstLogNote: 'To będzie Twój pierwszy zapis tego treningu.',
-    modeTime: 'CZAS ↻',
-    modeReps: 'TYLKO POWT. ↻',
-    modeWeight: 'CIĘŻAR ↻',
-    colSet: 'SERIA',
-    colSec: 'CZAS (SEKUNDY)',
-    colRepsOnly: 'LICZBA POWTÓRZEŃ',
-    colWeight: 'CIĘŻAR (KG)',
-    colReps: 'POWTÓRZENIA',
-    setLabel: function(n){ return 'Seria ' + n; },
-    phSec: 'np. 60',
-    phRepsOnly: 'np. 15',
-    phKg: 'kg',
-    phReps: 'powt.',
-    addSetBtn: '+ Dodaj serię',
-    previously: function(s){ return 'Poprzednio: ' + s; },
-    noEntries: 'Brak wpisów',
-    repsUnit: 'powt.',
-    secUnit: 'sek.',
-    cardioHeader: 'CARDIO PO TRENINGU',
-    cardioField: 'Czas trwania cardio (minuty) – opcjonalnie',
-    cardioPh: 'np. 20',
-    prevCardio: function(m){ return 'Poprzednio cardio: ' + m + ' min'; },
-    bwHeader: 'WAGA CIAŁA',
-    bwField: 'Waga (kg) – opcjonalnie',
-    bwPh: 'np. 82.5',
-    finishBtn: 'ZAKOŃCZ I ZAPISZ TRENING',
-    finishNotice: 'Kliknij znacznik przy nazwie ćwiczenia (CIĘŻAR / TYLKO POWT. / CZAS), jeśli chcesz zmienić sposób liczenia serii.',
-    promptEditEx: 'Wpisz nową nazwę ćwiczenia:',
-    historyTitle: 'Historia',
-    historySub: 'Zapisane treningi, od najnowszego.',
-    sessionSummary: 'Podsumowanie',
-    analysisFullBtn: '📊 Analiza treningu',
-    deleteBtn: 'Usuń',
-    noHistory: 'Nie masz jeszcze zapisanych treningów.',
-    confirmDeleteSession: 'Usunąć ten trening?',
-    bwTitle: 'Waga ciała',
-    bwNewLabel: 'Nowy pomiar (kg)',
-    saveMeasureBtn: 'ZAPISZ POMIAR',
-    bwHistoryTitle: 'Historia pomiarów',
-    noMeasurements: 'Brak pomiarów.',
-    alertEnterWeight: 'Wpisz wagę.',
-    timerTitle: 'Stoper przerw',
-    timeLeftHeader: 'POZOSTAŁY CZAS',
-    startBtn: 'START',
-    pauseBtn: 'PAUZA',
-    resumeBtn: 'WZNÓW',
-    resetBtn: 'RESET',
-    restOverAlert: 'Koniec przerwy!',
-    settingsTitle: 'Ustawienia',
-    stageSettingsHeader: 'AKTUALNY OKRES TRENINGOWY',
-    stageSettingsSub: 'Wpływa na sposób oceny ciężarów, powtórzeń i cardio po treningu.',
-    bulkSubShort: 'Nadwyżka i progres siły',
-    cutSubShort: 'Deficyt, obrona siły i cardio',
-    editPlansHeader: 'EDYCJA PLANÓW TRENINGOWYCH',
-    editPlansSub: 'Wybierz plan i zmień nazwy ćwiczeń, dodaj nowe lub usuń zbędne.',
-    planTab: function(k){ return 'Plan ' + k; },
-    exNamePh: 'Nazwa ćwiczenia',
-    addExBtn: '+ Dodaj ćwiczenie',
-    resetPlansBtn: 'Resetuj plany',
-    newExDefault: 'Nowe ćwiczenie',
-    alertMinOneEx: 'Plan musi mieć przynajmniej jedno ćwiczenie.',
-    confirmDelEx: 'Usunąć to ćwiczenie z planu?',
-    confirmResetPlans: 'Przywrócić pierwotne nazwy wszystkich ćwiczeń w planach A, B, C i D?',
-    exportTitle: 'Eksportuj kopię',
-    exportSub: 'Zapisz plik z historią treningów, planami i pomiarami.',
-    exportBtn: 'POBIERZ KOPIĘ',
-    importTitle: 'Przywróć kopię',
-    importSub: 'Wybierz wcześniej wyeksportowany plik JSON. Przywrócenie zastąpi aktualne dane.',
-    importBtn: 'PRZYWRÓĆ DANE',
-    alertSelectFile: 'Najpierw wybierz plik.',
-    confirmImport: 'Zastąpić aktualne dane kopią?',
-    alertBadFile: 'Nieprawidłowy plik kopii.'
-  },
-  en: {
-    currentStage: 'CURRENT PHASE',
-    readyTitle: 'Ready to train?',
-    readySub: 'Select your current training phase to tailor post-workout analysis:',
-    bulkTitle: '💪 Bulking Phase',
-    bulkSub: 'Strength & volume progression',
-    cutTitle: '🔥 Cutting Phase',
-    cutSub: 'Strength retention & cardio',
-    phaseBulk: 'BULKING',
-    phaseCut: 'CUTTING',
-    chooseWorkout: 'Choose workout',
-    savedCount: function(n){ return n + ' logged'; },
-    workoutName: function(k){ return 'Workout ' + k; },
-    exCount: function(n){ return n + ' exercises'; },
-    lastDate: function(d){ return 'Last: ' + d; },
-    noLogsYet: 'No logs yet',
-    yourTools: 'Your tools',
-    toolChart: 'Progress Chart',
-    toolChartSub: 'Tonnage & cardio A–D',
-    toolHistory: 'History & Analysis',
-    toolHistorySub: 'Workout comparisons',
-    toolTimer: 'Rest Timer',
-    toolTimerSub: 'Countdown between sets',
-    toolWeight: 'Bodyweight',
-    toolWeightSub: 'Weight log over time',
-    toolMotivation: 'MOTIVATION',
-    toolMotivationSub: 'Pre-set energy boost',
-    localNotice: 'Data is stored locally in this browser on your device. Export a backup regularly in Settings (⚙).',
-    backHome: '← Home',
-    back: '← Back',
-    analysisHeader: function(k){ return 'WORKOUT ' + k + ' ANALYSIS'; },
-    summaryTitle: 'Summary',
-    tonnageLabel: 'Volume',
-    cardioLabel: 'Cardio',
-    weightLabel: 'Weight',
-    verdictHeader: 'ANALYSIS VERDICT',
-    compareHeader: 'EXERCISE COMPARISON',
-    noCompareData: 'No completed exercises to compare.',
-    nextTipHeader: 'TIP FOR NEXT WORKOUT',
-    seeChartBtn: 'VIEW PROGRESS CHART 📈',
-    resultsHeader: 'PERFORMANCE ANALYTICS',
-    chartTitle: 'Progress Chart',
-    chartSub: 'Combined timeline across Workouts A, B, C, and D.',
-    tabVolume: 'Volume (kg)',
-    tabCardio: 'Cardio (min)',
-    tabWeight: 'Weight (kg)',
-    chartVolTitle: 'WEIGHTED EXERCISE VOLUME (EXCLUDING ABS/BODYWEIGHT)',
-    chartCardioTitle: 'POST-WORKOUT CARDIO DURATION (MINUTES)',
-    chartWeightTitle: 'BODYWEIGHT TREND OVER TIME',
-    noChartData: 'No data to plot yet. Finish your first workout!',
-    statWorkouts: 'Workouts',
-    statTotalVol: 'Total Volume',
-    statTotalCardio: 'Total Cardio',
-    recentChartSessions: 'Recent sessions on chart',
-    analysisBtn: 'Analysis',
-    mindsetHeader: 'MINDSET',
-    motivationTitle: 'Motivation',
-    motivationSub: 'Hit play before stepping up to the bar.',
-    openYtBtn: 'Open directly in YouTube ↗',
-    ytNetNotice: 'An internet connection is required to play video.',
-    planHeader: 'WORKOUT PLAN',
-    prevLog: function(d){ return 'Previous session: ' + d; },
-    firstLogNote: 'This will be your first logged session for this workout.',
-    modeTime: 'TIME ↻',
-    modeReps: 'REPS ONLY ↻',
-    modeWeight: 'WEIGHT ↻',
-    colSet: 'SET',
-    colSec: 'TIME (SECONDS)',
-    colRepsOnly: 'REPETITIONS',
-    colWeight: 'WEIGHT (KG)',
-    colReps: 'REPS',
-    setLabel: function(n){ return 'Set ' + n; },
-    phSec: 'e.g. 60',
-    phRepsOnly: 'e.g. 15',
-    phKg: 'kg',
-    phReps: 'reps',
-    addSetBtn: '+ Add set',
-    previously: function(s){ return 'Previously: ' + s; },
-    noEntries: 'No entries',
-    repsUnit: 'reps',
-    secUnit: 'sec',
-    cardioHeader: 'POST-WORKOUT CARDIO',
-    cardioField: 'Cardio duration (minutes) – optional',
-    cardioPh: 'e.g. 20',
-    prevCardio: function(m){ return 'Previous cardio: ' + m + ' min'; },
-    bwHeader: 'BODYWEIGHT',
-    bwField: 'Bodyweight (kg) – optional',
-    bwPh: 'e.g. 82.5',
-    finishBtn: 'FINISH & SAVE WORKOUT',
-    finishNotice: 'Tap the badge next to an exercise name (WEIGHT / REPS ONLY / TIME) to switch tracking mode.',
-    promptEditEx: 'Enter new exercise name:',
-    historyTitle: 'History',
-    historySub: 'Logged workouts, newest first.',
-    sessionSummary: 'Summary',
-    analysisFullBtn: '📊 Workout Analysis',
-    deleteBtn: 'Delete',
-    noHistory: 'You have no logged workouts yet.',
-    confirmDeleteSession: 'Delete this workout log?',
-    bwTitle: 'Bodyweight',
-    bwNewLabel: 'New measurement (kg)',
-    saveMeasureBtn: 'SAVE MEASUREMENT',
-    bwHistoryTitle: 'Measurement history',
-    noMeasurements: 'No measurements logged.',
-    alertEnterWeight: 'Please enter weight.',
-    timerTitle: 'Rest Timer',
-    timeLeftHeader: 'TIME REMAINING',
-    startBtn: 'START',
-    pauseBtn: 'PAUSE',
-    resumeBtn: 'RESUME',
-    resetBtn: 'RESET',
-    restOverAlert: 'Rest time is over!',
-    settingsTitle: 'Settings',
-    stageSettingsHeader: 'CURRENT TRAINING PHASE',
-    stageSettingsSub: 'Adjusts how weights, reps, and cardio are evaluated after workouts.',
-    bulkSubShort: 'Caloric surplus & strength gains',
-    cutSubShort: 'Caloric deficit, strength retention & cardio',
-    editPlansHeader: 'EDIT WORKOUT PLANS',
-    editPlansSub: 'Select a plan to rename, add, or remove exercises.',
-    planTab: function(k){ return 'Plan ' + k; },
-    exNamePh: 'Exercise name',
-    addExBtn: '+ Add exercise',
-    resetPlansBtn: 'Reset plans',
-    newExDefault: 'New exercise',
-    alertMinOneEx: 'A plan must have at least one exercise.',
-    confirmDelEx: 'Remove this exercise from the plan?',
-    confirmResetPlans: 'Restore default exercise names for plans A, B, C, and D?',
-    exportTitle: 'Export Backup',
-    exportSub: 'Save a JSON file with your workout history, plans, and measurements.',
-    exportBtn: 'DOWNLOAD BACKUP',
-    importTitle: 'Restore Backup',
-    importSub: 'Select a previously exported JSON file. This will replace current data.',
-    importBtn: 'RESTORE DATA',
-    alertSelectFile: 'Please select a file first.',
-    confirmImport: 'Replace current data with backup?',
-    alertBadFile: 'Invalid backup file.'
-  }
-};
-
+const DEFAULT_PLANS = {"A": ["Barki – Wznosy hantli na boki siedząc", "Barki – Wyciskanie hantli siedząc", "Klatka – Butterfly (maszyna)", "Klatka – wyciskanie na maszynie", "Nogi – Przysiad Front Squat na maszynie SMITHA", "Biceps – Uginanie sztangi prostej podchwyt stojąc – metoda 21"], "B": ["Plecy – Wiosłowanie sztangą w opadzie tułowia nachwytem", "Plecy – Wiosłowanie hantlami", "Tylny akton barków – Odwrotny butterfly", "Triceps – Pompki szwedzkie w oparciu o ławeczkę", "Nogi – Uginanie podudzi na maszynie", "Brzuch – Spięcia brzucha w leżeniu", "Deska (PLANK)"], "C": ["Klatka – Wyciskanie sztangielek na ławce dodatniej", "Brama – Dwustronne wyciskanie z dolnych wyciągów", "Barki – Wyciskanie hantli siedząc", "Barki – Wznosy hantli siedząc przodem do oparcia ławki", "Nogi – Przysiad bułgarski z nogą podwieszoną", "Biceps – Uginanie hantli przy pomocy modlitewnika", "Brzuch – Ćwiczenie „robak” leżąc na plecach"], "D": ["Nogi – Wykroki chodzone długie z lekką rotacją stopy", "Nogi – Martwy ciąg na prostych nogach z hantlami", "Plecy – Narciarz z wykorzystaniem sznurków", "Plecy – Ściąganie drążka wyciągu górnego szeroko nachwytem", "Triceps – Wyprosty hantlą nad głową siedząc na ławce", "Łydka – Wspięcia na maszynie", "Brzuch – Spięcia brzucha w leżeniu"]};
 const KEY='gymTrackerData_v2';
 const DEFAULT_SETS = 4;
-let db=load(), current=null, activeView='home', activeAnalysis=null, draft={}, draftModes={}, timerInterval=null, timerLeft=90, editPlanTab='A', chartMetric='volume';
+let db=load(), current=null, draft={}, draftModes={}, timerInterval=null, timerLeft=90, editPlanTab='A', chartMetric='volume';
 
-function t(){ return I18N[db.lang || 'pl']; }
-
-function displayExName(name){
-  if((db.lang || 'pl') === 'en'){
-    return EX_MAP_PL_TO_EN[name] || name;
-  }
-  return EX_MAP_EN_TO_PL[name] || name;
-}
-
-function cloneDefaultPlans(lang){
-  const src = (lang || (db && db.lang) || 'pl') === 'en' ? DEFAULT_PLANS_EN : DEFAULT_PLANS_PL;
-  return JSON.parse(JSON.stringify(src));
-}
-
+function cloneDefaultPlans(){ return JSON.parse(JSON.stringify(DEFAULT_PLANS)); }
 function load(){
   let data;
-  try{
-    data = JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem('gymTrackerData_v1')) || {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]};
-  }catch(e){
-    data = {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]};
-  }
-  if(!data.lang) data.lang = 'pl';
-  if(!data.plans) data.plans = cloneDefaultPlans(data.lang);
+  try{ data = JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem('gymTrackerData_v1')) || {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]}; }
+  catch(e){ data = {sessions:{A:[],B:[],C:[],D:[]},bodyweight:[]}; }
+  if(!data.plans) data.plans = cloneDefaultPlans();
   if(!data.phase) data.phase = 'bulk';
   if(!data.exModes) data.exModes = {};
   return data;
 }
-function persist(){localStorage.setItem(KEY,JSON.stringify(db));}
-function esc(s){
-  return String(s).replace(/[&<>"']/g, function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-  });
-}
-function localeCode(){ return (db.lang || 'pl') === 'en' ? 'en-US' : 'pl-PL'; }
-function fmt(d){return new Date(d).toLocaleDateString(localeCode(),{day:'2-digit',month:'long',year:'numeric'});}
-function fmtShort(d){return new Date(d).toLocaleDateString(localeCode(),{day:'2-digit',month:'2-digit'});}
-function latest(code){return (db.sessions[code] && db.sessions[code][0]) || null;}
-
-function updateTopLangBtn(){
-  const btn = document.getElementById('langBtn');
-  if(btn) btn.textContent = (db.lang || 'pl') === 'pl' ? 'PL ⇄ EN' : 'EN ⇄ PL';
-  document.documentElement.lang = db.lang || 'pl';
-}
-
-function toggleLanguage(){
-  const nextLang = (db.lang || 'pl') === 'pl' ? 'en' : 'pl';
-  ['A','B','C','D'].forEach(function(k){
-    db.plans[k] = db.plans[k].map(function(name){
-      return nextLang === 'en' ? (EX_MAP_PL_TO_EN[name] || name) : (EX_MAP_EN_TO_PL[name] || name);
-    });
-  });
-  db.lang = nextLang;
-  persist();
-  updateTopLangBtn();
-  rerenderCurrentView();
-}
-
-function rerenderCurrentView(){
-  if(activeView === 'workout' && current) return renderWorkout();
-  if(activeView === 'analysis' && activeAnalysis) return analysisView(activeAnalysis.code, activeAnalysis.id);
-  if(activeView === 'progress') return progressView();
-  if(activeView === 'history') return historyView();
-  if(activeView === 'timer') return timerView();
-  if(activeView === 'weight') return weightView();
-  if(activeView === 'motivation') return motivationView();
-  if(activeView === 'settings') return backupView();
-  home();
-}
+function persist(){ localStorage.setItem(KEY,JSON.stringify(db)); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(d){ return new Date(d).toLocaleDateString('pl-PL',{day:'2-digit',month:'long',year:'numeric'}); }
+function fmtShort(d){ return new Date(d).toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'}); }
+function latest(code){ return db.sessions[code]?.[0]||null; }
 
 function detectExerciseMode(name){
   const key = name.trim().toLowerCase();
-  const altKey = displayExName(name).trim().toLowerCase();
   if(db.exModes && db.exModes[key]) return db.exModes[key];
-  if(db.exModes && db.exModes[altKey]) return db.exModes[altKey];
-  if(key.indexOf('plank') !== -1 || key.indexOf('deska') !== -1) return 'time';
-  if(key.indexOf('brzuch') !== -1 || key.indexOf('robak') !== -1 || key.indexOf('spięcia') !== -1 || key.indexOf('pompki') !== -1 || key.indexOf('abs') !== -1 || key.indexOf('crunch') !== -1 || key.indexOf('dead bug') !== -1 || key.indexOf('dips') !== -1) return 'reps';
+  if(key.includes('plank') || key.includes('deska')) return 'time';
+  if(key.includes('brzuch') || key.includes('robak') || key.includes('spięcia') || key.includes('pompki')) return 'reps';
   return 'weight';
 }
-
 function cycleExerciseMode(idx){
   const name = db.plans[current][idx];
   const key = name.trim().toLowerCase();
   const cur = draftModes[idx] || detectExerciseMode(name);
   const next = cur === 'weight' ? 'reps' : (cur === 'reps' ? 'time' : 'weight');
-  draftModes[idx] = next;
-  db.exModes[key] = next;
-  persist();
-  renderWorkout();
+  draftModes[idx] = next; db.exModes[key] = next; persist(); renderWorkout();
 }
-
-function setPhase(p){
-  db.phase = p;
-  persist();
-  rerenderCurrentView();
-}
-
-function phaseLabel(p){
-  return p === 'cut' ? t().phaseCut : t().phaseBulk;
-}
+function setPhase(p){ db.phase = p; persist(); if(current) renderWorkout(); else home(); }
+function phaseLabel(p){ return p === 'cut' ? 'REDUKCJA' : 'OKRES MASOWY'; }
 
 function calcSessionVolume(session){
   let total = 0;
-  (session.items || []).forEach(function(it){
+  (session.items || []).forEach(it => {
     const mode = it.mode || detectExerciseMode(it.name || '');
     if(mode !== 'weight') return;
-    if(Array.isArray(it.sets)){
-      it.sets.forEach(function(s){
-        const w = Number(s.weight) || 0;
-        const r = Number(s.reps) || 0;
-        total += w * r;
-      });
-    } else {
-      const w = Number(it.weight) || 0;
-      const r = Number(it.reps) || 0;
-      total += w * r;
-    }
+    if(Array.isArray(it.sets)){ it.sets.forEach(s => { total += (Number(s.weight)||0) * (Number(s.reps)||0); }); }
+    else { total += (Number(it.weight)||0) * (Number(it.reps)||0); }
   });
   return Math.round(total);
 }
 
 function analyzeWorkout(code, sessionObj, prevSession){
-  const isEn = (db.lang || 'pl') === 'en';
   const phase = sessionObj.phase || db.phase || 'bulk';
   const isCut = phase === 'cut';
   const curVol = calcSessionVolume(sessionObj);
@@ -509,34 +132,18 @@ function analyzeWorkout(code, sessionObj, prevSession){
 
   if(!prevSession){
     return {
-      phase: phase,
-      headline: isEn
-        ? 'First logged Workout ' + code + ' (' + phaseLabel(phase) + '). Baseline established!'
-        : 'Pierwszy zapisany Trening ' + code + ' (' + phaseLabel(phase) + '). Wyznaczono punkt odniesienia!',
-      summary: isCut
-        ? (isEn ? 'During cutting, focus on maintaining current working weights in a caloric deficit alongside regular cardio.' : 'Na redukcji najważniejsze będzie utrzymanie obecnych ciężarów roboczych przy deficycie kalorycznym oraz regularne cardio.')
-        : (isEn ? 'During bulking, use these numbers as your baseline — aim for +1 rep or a small weight increase next session.' : 'W okresie masowym traktuj te wyniki jako bazę — na kolejnym treningu celuj w +1 powtórzenie lub minimalny skok ciężaru.'),
-      exNotes: sessionObj.items.map(function(it){
-        const name = displayExName(it.name);
+      phase,
+      headline: `Pierwszy zapisany Trening ${code} (${phaseLabel(phase)}). Wyznaczono punkt odniesienia!`,
+      summary: isCut ? `Na redukcji najważniejsze będzie utrzymanie obecnych ciężarów roboczych przy deficycie oraz regularne cardio.` : `W okresie masowym traktuj te wyniki jako bazę — na kolejnym treningu celuj w +1 powtórzenie lub minimalny skok ciężaru.`,
+      exNotes: sessionObj.items.map(it => {
         const mode = it.mode || detectExerciseMode(it.name);
-        const sets = it.sets || [];
-        if(mode === 'time'){
-          const maxSec = Math.max.apply(null, [0].concat(sets.map(function(s){ return Number(s.weight)||0; })));
-          return {name: name, status: 'eq', text: maxSec ? (isEn ? 'Baseline time logged: ' + maxSec + ' sec.' : 'Zapisano bazowy czas: ' + maxSec + ' sek.') : (isEn ? 'No time logged.' : 'Brak wpisu czasu.')};
-        }
-        if(mode === 'reps'){
-          const sumR = sets.reduce(function(a,s){ return a + (Number(s.reps)||0); }, 0);
-          return {name: name, status: 'eq', text: sumR ? (isEn ? 'Bodyweight baseline: ' + sumR + ' total reps.' : 'Baza startowa (masa ciała): łącznie ' + sumR + ' powtórzeń.') : (isEn ? 'Skipped in this workout.' : 'Pominięto w tym treningu.')};
-        }
-        const maxW = Math.max.apply(null, [0].concat(sets.map(function(s){ return Number(s.weight)||0; })));
-        const sumR = sets.reduce(function(a,s){ return a + (Number(s.reps)||0); }, 0);
-        return {name: name, status: 'eq', text: (maxW || sumR) ? (isEn ? 'Starting baseline: max ' + maxW + ' kg (' + sumR + ' total reps).' : 'Baza startowa: maks. ' + maxW + ' kg (łącznie ' + sumR + ' powt.).') : (isEn ? 'Skipped in this workout.' : 'Pominięto w tym treningu.')};
+        if(mode === 'time'){ const m = Math.max(0, ...(it.sets||[]).map(s=>Number(s.weight)||0)); return {name: it.name, status: 'eq', text: m ? `Zapisano bazowy czas: ${m} sek.` : 'Brak wpisu czasu.'}; }
+        if(mode === 'reps'){ const r = (it.sets||[]).reduce((a,s)=>a+(Number(s.reps)||0),0); return {name: it.name, status: 'eq', text: r ? `Baza startowa (masa ciała): łącznie ${r} powtórzeń.` : 'Pominięto.'}; }
+        const maxW = Math.max(0, ...(it.sets||[]).map(s=>Number(s.weight)||0));
+        const sumR = (it.sets||[]).reduce((a,s)=>a+(Number(s.reps)||0),0);
+        return {name: it.name, status: 'eq', text: maxW || sumR ? `Baza startowa: maks. ${maxW} kg (łącznie ${sumR} powt.).` : 'Pominięto.'};
       }),
-      coachTip: isCut
-        ? (curCardio > 0
-            ? (isEn ? 'Great job on cardio (' + curCardio + ' min) — supports your deficit without excessive CNS fatigue.' : 'Dobra robota z cardio (' + curCardio + ' min) — wspiera deficyt bez nadmiernego obciążania układu nerwowego.')
-            : (isEn ? 'Consider adding 15–25 min of light post-workout cardio to support fat loss.' : 'Rozważ dodanie 15–25 min lekkiego cardio po treningu, aby przyspieszyć redukcję.'))
-        : (isEn ? 'Maintain a slight caloric surplus and ~1.8–2.2 g/kg protein to turn this stimulus into strength and muscle gains.' : 'Pamiętaj o nadwyżce kalorycznej i białku (~1.8–2.2 g/kg masy ciała), żeby przełożyć ten bodziec na wzrost siły.')
+      coachTip: isCut ? (curCardio > 0 ? `Dobra robota z cardio (${curCardio} min) — wspiera deficyt.` : `Rozważ dodanie 15–25 min lekkiego cardio po treningu.`) : `Pamiętaj o nadwyżce kalorycznej i białku (~1.8–2.2 g/kg masy ciała).`
     };
   }
 
@@ -545,619 +152,236 @@ function analyzeWorkout(code, sessionObj, prevSession){
   const volDiff = curVol - prevVol;
   const volPct = prevVol > 0 ? Math.round((volDiff / prevVol) * 100) : 0;
 
-  let headline = '';
-  if(volDiff > 0){
-    headline = isEn
-      ? 'Volume up by +' + volDiff + ' kg (+' + volPct + '%) compared to previous Workout ' + code + '!'
-      : 'Progres tonażu o +' + volDiff + ' kg (+' + volPct + '%) względem poprzedniego Treningu ' + code + '!';
-  } else if(volDiff === 0){
-    headline = isEn
-      ? 'Exact same volume (' + curVol + ' kg) as previous Workout ' + code + '.'
-      : 'Identyczny tonaż (' + curVol + ' kg) jak na poprzednim Treningu ' + code + '.';
-  } else {
-    headline = isCut
-      ? (isEn ? 'Volume lower by ' + Math.abs(volDiff) + ' kg (' + volPct + '%) — normal during cutting with lower glycogen stores.' : 'Tonaż niższy o ' + Math.abs(volDiff) + ' kg (' + volPct + '%) — typowe na redukcji przy mniejszym zapasie glikogenu.')
-      : (isEn ? 'Volume lower by ' + Math.abs(volDiff) + ' kg (' + volPct + '%) compared to last session.' : 'Tonaż niższy o ' + Math.abs(volDiff) + ' kg (' + volPct + '%) względem poprzedniej sesji.');
-  }
+  let headline = volDiff > 0 ? `Progres tonażu o +${volDiff} kg (+${volPct}%) względem poprzedniego Treningu ${code}!` :
+    (volDiff === 0 ? `Identyczny tonaż (${curVol} kg) jak na poprzednim Treningu ${code}.` :
+    (isCut ? `Tonaż niższy o ${Math.abs(volDiff)} kg (${volPct}%) — typowe na redukcji.` : `Tonaż niższy o ${Math.abs(volDiff)} kg (${volPct}%) względem poprzedniej sesji.`));
 
-  let progressedCount = 0;
-  let regressedCount = 0;
+  let up = 0, dn = 0;
   const exNotes = [];
-
-  sessionObj.items.forEach(function(curIt, idx){
-    const curDisp = displayExName(curIt.name);
-    const prevIt = (prevSession.items || []).find(function(p){
-      return displayExName(p.name).trim().toLowerCase() === curDisp.trim().toLowerCase();
-    }) || (prevSession.items || [])[idx];
+  sessionObj.items.forEach(curIt => {
+    const prevIt = (prevSession.items || []).find(p => p.name.trim().toLowerCase() === curIt.name.trim().toLowerCase());
     if(!prevIt) return;
-
     const mode = curIt.mode || detectExerciseMode(curIt.name);
-
     if(mode === 'time'){
-      const curSec = (curIt.sets||[]).reduce(function(a,s){ return a + (Number(s.weight)||0); }, 0);
-      const prevSec = Array.isArray(prevIt.sets)
-        ? prevIt.sets.reduce(function(a,s){ return a + (Number(s.weight)||0); }, 0)
-        : (Number(prevIt.weight)||0);
-      if(curSec === 0 && prevSec === 0) return;
-      const diff = curSec - prevSec;
-      if(diff > 0){
-        progressedCount++;
-        exNotes.push({name: curDisp, status: 'up', text: isEn ? '+' + diff + ' sec longer total (' + curSec + 's vs ' + prevSec + 's). Great core endurance!' : '+' + diff + ' sek. więcej łącznie (' + curSec + 's vs ' + prevSec + 's). Świetna wytrzymałość core!'});
-      } else if(diff === 0){
-        exNotes.push({name: curDisp, status: 'eq', text: isEn ? 'Time maintained (' + curSec + 's). Aim for +5 sec on your first set next time.' : 'Utrzymany czas (' + curSec + 's). Spróbuj dołożyć +5 sek. w pierwszej serii następnym razem.'});
-      } else {
-        regressedCount++;
-        exNotes.push({name: curDisp, status: 'dn', text: isEn ? diff + ' sec less (' + curSec + 's vs ' + prevSec + 's) — likely fatigue from heavy compound lifts.' : diff + ' sek. mniej (' + curSec + 's vs ' + prevSec + 's) — prawdopodobnie większe zmęczenie po ćwiczeniach wielostawowych.'});
-      }
+      const c = (curIt.sets||[]).reduce((a,s)=>a+(Number(s.weight)||0),0);
+      const p = Array.isArray(prevIt.sets) ? prevIt.sets.reduce((a,s)=>a+(Number(s.weight)||0),0) : (Number(prevIt.weight)||0);
+      if(!c && !p) return;
+      if(c > p){ up++; exNotes.push({name: curIt.name, status: 'up', text: `+${c-p} sek. więcej (${c}s vs ${p}s).`}); }
+      else if(c === p){ exNotes.push({name: curIt.name, status: 'eq', text: `Utrzymany czas (${c}s).`}); }
+      else { dn++; exNotes.push({name: curIt.name, status: 'dn', text: `${c-p} sek. mniej (${c}s vs ${p}s).`}); }
       return;
     }
-
     const curSets = curIt.sets || [];
     const prevSets = Array.isArray(prevIt.sets) ? prevIt.sets : [{weight: prevIt.weight, reps: prevIt.reps}];
-    const curReps = curSets.reduce(function(a,s){ return a + (Number(s.reps)||0); }, 0);
-    const prevReps = prevSets.reduce(function(a,s){ return a + (Number(s.reps)||0); }, 0);
-
+    const curReps = curSets.reduce((a,s)=>a+(Number(s.reps)||0),0);
+    const prevReps = prevSets.reduce((a,s)=>a+(Number(s.reps)||0),0);
     if(mode === 'reps'){
-      if(curReps === 0 && prevReps === 0) return;
-      const diff = curReps - prevReps;
-      if(diff > 0){
-        progressedCount++;
-        exNotes.push({name: curDisp, status: 'up', text: isEn ? '+' + diff + ' more total reps (' + curReps + ' vs ' + prevReps + ' reps). Solid muscular endurance!' : '+' + diff + ' powtórzeń więcej łącznie (' + curReps + ' vs ' + prevReps + ' powt.). Bardzo dobra wytrzymałość mięśniowa!'});
-      } else if(diff === 0){
-        exNotes.push({name: curDisp, status: 'eq', text: isEn ? 'Matched previous reps (' + curReps + ' total). Push for +1–2 reps in set 1 next time.' : 'Powtórzony wynik (' + curReps + ' powt. łącznie). Następnym razem celuj w +1–2 powt. w pierwszej serii.'});
-      } else {
-        regressedCount++;
-        exNotes.push({name: curDisp, status: 'dn', text: isEn ? diff + ' reps fewer (' + curReps + ' vs ' + prevReps + ') — focus on controlled eccentrics and rest times.' : diff + ' powt. mniej (' + curReps + ' vs ' + prevReps + ') — kontroluj wolniejszą fazę ekscentryczną (opuszczanie) i krótsze przerwy.'});
-      }
+      if(!curReps && !prevReps) return;
+      if(curReps > prevReps){ up++; exNotes.push({name: curIt.name, status: 'up', text: `+${curReps-prevReps} powtórzeń więcej (${curReps} vs ${prevReps}).`}); }
+      else if(curReps === prevReps){ exNotes.push({name: curIt.name, status: 'eq', text: `Powtórzony wynik (${curReps} powt.).`}); }
+      else { dn++; exNotes.push({name: curIt.name, status: 'dn', text: `${curReps-prevReps} powt. mniej (${curReps} vs ${prevReps}).`}); }
       return;
     }
-
-    const curMaxW = Math.max.apply(null, [0].concat(curSets.map(function(s){ return Number(s.weight)||0; })));
-    const prevMaxW = Math.max.apply(null, [0].concat(prevSets.map(function(s){ return Number(s.weight)||0; })));
-    const curExVol = curSets.reduce(function(a,s){ return a + ((Number(s.weight)||0)*(Number(s.reps)||0)); }, 0);
-    const prevExVol = prevSets.reduce(function(a,s){ return a + ((Number(s.weight)||0)*(Number(s.reps)||0)); }, 0);
-
-    if(curExVol === 0 && prevExVol === 0) return;
-
-    if(curMaxW > prevMaxW){
-      progressedCount++;
-      exNotes.push({
-        name: curDisp,
-        status: 'up',
-        text: isEn
-          ? 'New top weight: ' + curMaxW + ' kg (up from ' + prevMaxW + ' kg). ' + (isCut ? 'Awesome strength retention during a cut!' : 'Now consolidate this weight across all sets.')
-          : 'Nowy rekord ciężaru: ' + curMaxW + ' kg (poprzednio ' + prevMaxW + ' kg). ' + (isCut ? 'Znakomity sygnał utrzymania siły na redukcji!' : 'Ustabilizuj teraz ten ciężar w kolejnych seriach.')
-      });
-    } else if(curMaxW === prevMaxW && curReps > prevReps){
-      progressedCount++;
-      exNotes.push({
-        name: curDisp,
-        status: 'up',
-        text: isEn
-          ? 'More reps at ' + curMaxW + ' kg (' + curReps + ' vs ' + prevReps + ' total reps). ' + (curReps >= prevReps + 4 ? 'Ready to add +1.25/2.5 kg!' : 'Great progressive overload.')
-          : 'Więcej powtórzeń na tym samym ciężarze ' + curMaxW + ' kg (' + curReps + ' vs ' + prevReps + ' powt. łącznie). ' + (curReps >= prevReps + 4 ? 'Gotowość do dołożenia +1.25/2.5 kg!' : 'Dokładnie tak buduje się progres.')
-      });
-    } else if(curMaxW === prevMaxW && curReps === prevReps){
-      exNotes.push({
-        name: curDisp,
-        status: 'eq',
-        text: isEn
-          ? 'Matched last session (' + curMaxW + ' kg, ' + curReps + ' reps). ' + (isCut ? 'Holding strength on a cut is a win.' : 'Aim for +1 rep on set 1 next time.')
-          : 'Powtórzony wynik (' + curMaxW + ' kg, ' + curReps + ' powt.). ' + (isCut ? 'Na redukcji obrona wyniku to pełny sukces.' : 'Na kolejnym treningu powalcz o +1 powtórzenie w 1. serii.')
-      });
-    } else if(curMaxW === prevMaxW && curReps < prevReps){
-      regressedCount++;
-      exNotes.push({
-        name: curDisp,
-        status: 'dn',
-        text: isEn
-          ? 'Load held at ' + curMaxW + ' kg, slightly fewer reps (' + curReps + ' vs ' + prevReps + '). ' + (isCut ? 'Normal in a deficit — keep the weight on the bar.' : 'Take full 2–3 min rest between heavy sets.')
-          : 'Ciężar ' + curMaxW + ' kg utrzymany, ale mniej powtórzeń (' + curReps + ' vs ' + prevReps + '). ' + (isCut ? 'Naturalne przy deficycie — nie obniżaj ciężaru, dopóki mieścisz się w widełkach.' : 'Zadbaj o dłuższe przerwy (2–3 min) między seriami.')
-      });
-    } else {
-      regressedCount++;
-      exNotes.push({
-        name: curDisp,
-        status: 'dn',
-        text: isEn
-          ? 'Lower top weight (' + curMaxW + ' kg vs ' + prevMaxW + ' kg), exercise volume ' + (curExVol >= prevExVol ? 'maintained' : 'lower') + '. ' + (isCut ? 'Avoid dropping load too quickly on a cut.' : 'Check sleep and recovery before next session.')
-          : 'Mniejszy ciężar (' + curMaxW + ' kg vs ' + prevMaxW + ' kg), łączny tonaż ćwiczenia ' + (curExVol >= prevExVol ? 'utrzymany' : 'niższy') + '. ' + (isCut ? 'Pilnuj, by nie schodzić z ciężaru zbyt gwałtownie na redukcji.' : 'Sprawdź regenerację i sen przed następną sesją.')
-      });
-    }
+    const curMaxW = Math.max(0, ...curSets.map(s=>Number(s.weight)||0));
+    const prevMaxW = Math.max(0, ...prevSets.map(s=>Number(s.weight)||0));
+    if(!curMaxW && !prevMaxW && !curReps && !prevReps) return;
+    if(curMaxW > prevMaxW){ up++; exNotes.push({name: curIt.name, status: 'up', text: `Nowy rekord ciężaru: ${curMaxW} kg (poprzednio ${prevMaxW} kg).`}); }
+    else if(curMaxW === prevMaxW && curReps > prevReps){ up++; exNotes.push({name: curIt.name, status: 'up', text: `Więcej powtórzeń na ${curMaxW} kg (${curReps} vs ${prevReps} powt.).`}); }
+    else if(curMaxW === prevMaxW && curReps === prevReps){ exNotes.push({name: curIt.name, status: 'eq', text: `Powtórzony wynik (${curMaxW} kg, ${curReps} powt.).`}); }
+    else if(curMaxW === prevMaxW && curReps < prevReps){ dn++; exNotes.push({name: curIt.name, status: 'dn', text: `Ciężar ${curMaxW} kg utrzymany, mniej powtórzeń (${curReps} vs ${prevReps}).`}); }
+    else { dn++; exNotes.push({name: curIt.name, status: 'dn', text: `Mniejszy ciężar (${curMaxW} kg vs ${prevMaxW} kg).`}); }
   });
 
-  let summary = '';
-  if(isCut){
-    summary = isEn
-      ? 'CUTTING Mode: Progressed in ' + progressedCount + ' exercises, held/dipped in ' + regressedCount + '. ' + (progressedCount > 0 ? 'You are defending strength well despite a caloric deficit — strong muscle-retention signal.' : 'Priority during cutting is keeping bar weight high even if late-set reps drop by 1–2.')
-      : 'Tryb REDUKCJA: Progres w ' + progressedCount + ' ćw., utrzymanie/spadek w ' + regressedCount + ' ćw. ' + (progressedCount > 0 ? 'Świetnie bronisz siły mimo ujemnego bilansu kalorycznego — organizm ma jasny sygnał, by zachować mięśnie.' : 'Priorytetem na redukcji jest utrzymanie ciężaru na sztandze nawet kosztem 1–2 powtórzeń w ostatnich seriach.');
-  } else {
-    summary = isEn
-      ? 'BULKING Mode: Progressed in ' + progressedCount + ' exercises, dipped in ' + regressedCount + '. ' + (regressedCount >= 3 ? 'Dips across multiple lifts suggest fatigue — consider an extra rest day or pre-workout carbs.' : 'Solid trajectory — keep adding reps or micro-loads week to week.')
-      : 'Tryb OKRES MASOWY: Progres w ' + progressedCount + ' ćw., spadek w ' + regressedCount + ' ćw. ' + (regressedCount >= 3 ? 'Spadek w kilku ćwiczeniach naraz sugeruje zmęczenie — rozważ dodatkowy dzień wolny lub lekkie podbicie węglowodanów przed treningiem.' : 'Kierunek jest właściwy — dąż do stopniowego dokładania powtórzeń lub mikro-obciążeń co tydzień.');
-  }
-
-  let coachTip = '';
-  if(isCut){
-    if(curCardio > prevCardio) coachTip = isEn ? 'Cardio increased from ' + prevCardio + ' to ' + curCardio + ' min — monitor weight trend so loss stays around ~0.5–1% bodyweight per week.' : 'Cardio wzrosło z ' + prevCardio + ' do ' + curCardio + ' min — kontroluj wagę w narzędziu „Waga ciała”, aby tempo spadku nie przekraczało ~0.5–1% masy ciała tygodniowo.';
-    else if(curCardio === 0) coachTip = isEn ? 'No cardio logged this session. If weight stalls for 2 weeks, add 15–20 min post-workout.' : 'Brak wpisanego cardio w tej sesji. Jeśli waga stoi w miejscu przez 2 tygodnie, dodaj 15–20 min po treningu.';
-    else coachTip = isEn ? 'Cardio steady at ' + curCardio + ' min. Keep protein high (~2 g/kg) to preserve lean mass.' : 'Cardio na stałym poziomie (' + curCardio + ' min). Trzymaj białko wysoko (~2 g/kg), by chronić mięśnie.';
-  } else {
-    if(curCardio > 30) coachTip = isEn ? 'You logged ' + curCardio + ' min of cardio while bulking — make sure to eat back those calories to stay in a surplus.' : 'Zrobiłeś aż ' + curCardio + ' min cardio na masie — pamiętaj, żeby doliczyć spalone kalorie do swojego bilansu, inaczej zahamujesz przyrosty.';
-    else coachTip = isEn ? 'Tip for next Workout ' + code + ': pick 1–2 exercises where you matched numbers today and push for +1 rep on set 1.' : 'Wskazówka na kolejny Trening ' + code + ': wybierz 1–2 ćwiczenia, w których dziś powtórzyłeś wynik, i spróbuj dołożyć w nich +1 powtórzenie w pierwszej serii.';
-  }
-
-  return {phase: phase, headline: headline, summary: summary, exNotes: exNotes, coachTip: coachTip};
+  const summary = isCut ? `Tryb REDUKCJA: Progres w ${up} ćw., utrzymanie/spadek w ${dn} ćw. Priorytetem jest obrona ciężaru mimo deficytu.` :
+    `Tryb OKRES MASOWY: Progres w ${up} ćw., spadek w ${dn} ćw. Celuj w stopniowe dokładanie powtórzeń lub ciężaru.`;
+  const coachTip = isCut ? `Cardio: ${curCardio} min (poprzednio ${prevCardio} min). Trzymaj białko na poziomie ~2 g/kg.` :
+    `Wybierz 1–2 ćwiczenia, w których powtórzyłeś wynik, i powalcz w nich o +1 powtórzenie następnym razem.`;
+  return {phase, headline, summary, exNotes, coachTip};
 }
 
 function home(){
- activeView='home'; current=null; stopTimer();
- const L = t();
- const count = ['A','B','C','D'].reduce(function(a,k){ return a + (db.sessions[k] ? db.sessions[k].length : 0); }, 0);
+ current=null; stopTimer();
+ const count=Object.values(db.sessions).reduce((a,b)=>a+b.length,0);
  const isCut = db.phase === 'cut';
-
- const workoutsHtml = ['A','B','C','D'].map(function(k){
-   const last = latest(k);
-   return '<button class="workout" onclick="start(\'' + k + '\')">' +
-     '<div class="letter">' + k + '</div>' +
-     '<b>' + L.workoutName(k) + '</b>' +
-     '<small>' + L.exCount(db.plans[k].length) + '</small>' +
-     '<small>' + (last ? L.lastDate(fmt(last.date)) : L.noLogsYet) + '</small>' +
-   '</button>';
- }).join('');
-
- document.getElementById('view').innerHTML =
-   '<section class="hero">' +
-     '<div class="row"><div class="eyebrow" style="margin:0">' + L.currentStage + '</div><span class="tag ' + (isCut?'blue':'') + '">' + phaseLabel(db.phase) + '</span></div>' +
-     '<h1 style="margin-top:8px">' + L.readyTitle + '</h1>' +
-     '<p>' + L.readySub + '</p>' +
-     '<div class="phase-switch">' +
-       '<button class="phase-btn ' + (!isCut?'active-bulk':'') + '" onclick="setPhase(\'bulk\')"><b>' + L.bulkTitle + '</b><small>' + L.bulkSub + '</small></button>' +
-       '<button class="phase-btn ' + (isCut?'active-cut':'') + '" onclick="setPhase(\'cut\')"><b>' + L.cutTitle + '</b><small>' + L.cutSub + '</small></button>' +
-     '</div>' +
-   '</section>' +
-   '<div class="row section"><h2>' + L.chooseWorkout + '</h2><span class="tag">' + L.savedCount(count) + '</span></div>' +
-   '<div class="grid">' + workoutsHtml + '</div>' +
-   '<div class="section"><h2>' + L.yourTools + '</h2><div class="grid">' +
-     '<button class="workout" onclick="progressView()"><div class="letter">📈</div><b>' + L.toolChart + '</b><small>' + L.toolChartSub + '</small></button>' +
-     '<button class="workout" onclick="historyView()"><div class="letter">↗</div><b>' + L.toolHistory + '</b><small>' + L.toolHistorySub + '</small></button>' +
-     '<button class="workout" onclick="timerView()"><div class="letter">◷</div><b>' + L.toolTimer + '</b><small>' + L.toolTimerSub + '</small></button>' +
-     '<button class="workout" onclick="weightView()"><div class="letter">⚖</div><b>' + L.toolWeight + '</b><small>' + L.toolWeightSub + '</small></button>' +
-     '<button class="workout full" onclick="motivationView()"><div><b>' + L.toolMotivation + '</b><small>' + L.toolMotivationSub + '</small></div><div class="letter">▶</div></button>' +
-   '</div></div>' +
-   '<p class="notice">' + L.localNotice + '</p>';
+ document.getElementById('view').innerHTML=`
+ <section class="hero">
+   <div class="row"><div class="eyebrow" style="margin:0">AKTUALNY ETAP</div><span class="tag ${isCut?'blue':''}">${phaseLabel(db.phase)}</span></div>
+   <h1 style="margin-top:8px">Gotowy na trening?</h1>
+   <p>Wybierz swój aktualny okres, aby analiza dopasowała wnioski do celu:</p>
+   <div class="phase-switch">
+     <button class="phase-btn ${!isCut?'active-bulk':''}" onclick="setPhase('bulk')"><b>💪 Okres masowy</b><small>Progres siły i objętości</small></button>
+     <button class="phase-btn ${isCut?'active-cut':''}" onclick="setPhase('cut')"><b>🔥 Redukcja</b><small>Obrona siły i cardio</small></button>
+   </div>
+ </section>
+ <div class="row section"><h2>Wybierz trening</h2><span class="tag">${count} zapisanych</span></div>
+ <div class="grid">${['A','B','C','D'].map(k=>`<button class="workout" onclick="start('${k}')"><div class="letter">${k}</div><b>Trening ${k}</b><small>${db.plans[k].length} ćwiczeń</small><small>${latest(k)?'Ostatnio: '+fmt(latest(k).date):'Jeszcze bez zapisów'}</small></button>`).join('')}</div>
+ <div class="section"><h2>Twoje narzędzia</h2><div class="grid">
+ <button class="workout" onclick="progressView()"><div class="letter">📈</div><b>Wykres progresu</b><small>Tonaż i cardio A–D</small></button>
+ <button class="workout" onclick="historyView()"><div class="letter">↗</div><b>Historia i analiza</b><small>Porównania treningów</small></button>
+ <button class="workout" onclick="timerView()"><div class="letter">◷</div><b>Stoper przerw</b><small>Odliczanie odpoczynku</small></button>
+ <button class="workout" onclick="weightView()"><div class="letter">⚖</div><b>Waga ciała</b><small>Pomiary w czasie</small></button>
+ <button class="workout full" onclick="motivationView()"><div><b>MOTYWACJA</b><small>Zastrzyk energii przed serią</small></div><div class="letter">▶</div></button>
+ </div></div>
+ <p class="notice">Dane są przechowywane lokalnie na tym telefonie. W ustawieniach (⚙) wyeksportujesz kopię zapasową.</p>`;
 }
 
 function analysisView(code, sessionId){
-  activeView='analysis'; activeAnalysis={code: code, id: sessionId}; current=null; stopTimer();
-  const L = t();
+  current=null; stopTimer();
   const list = db.sessions[code] || [];
-  const idx = list.findIndex(function(s){ return s.id === sessionId; });
+  const idx = list.findIndex(s => s.id === sessionId);
   if(idx === -1) return home();
   const sessionObj = list[idx];
   const prevSession = list[idx + 1] || null;
   const report = analyzeWorkout(code, sessionObj, prevSession);
   const isCut = report.phase === 'cut';
-
-  const notesHtml = report.exNotes.length ? report.exNotes.map(function(n){
-    const icon = n.status === 'up' ? '▲' : (n.status === 'dn' ? '▼' : '●');
-    return '<div class="ai-item">' +
-      '<div style="font-weight:750;margin-bottom:3px"><span class="badge-' + n.status + '">' + icon + '</span> ' + esc(n.name) + '</div>' +
-      '<div class="muted" style="font-size:13px">' + esc(n.text) + '</div>' +
-    '</div>';
-  }).join('') : '<p class="muted">' + L.noCompareData + '</p>';
-
-  document.getElementById('view').innerHTML =
-    '<button class="secondary back" onclick="home()">' + L.backHome + '</button>' +
-    '<div class="row">' +
-      '<div><div class="eyebrow">' + L.analysisHeader(code) + '</div><h1>' + L.summaryTitle + '</h1></div>' +
-      '<span class="tag ' + (isCut?'blue':'') + '">' + phaseLabel(report.phase) + '</span>' +
-    '</div>' +
-    '<p class="muted">' + fmt(sessionObj.date) + ' • ' + L.tonnageLabel + ': <b>' + calcSessionVolume(sessionObj) + ' kg</b> • ' + L.cardioLabel + ': <b>' + (sessionObj.cardio||0) + ' min</b></p>' +
-    '<div class="card ai-box ' + (isCut?'cut':'') + '">' +
-      '<div class="eyebrow">' + L.verdictHeader + '</div>' +
-      '<strong style="font-size:17px;display:block;margin-bottom:8px;line-height:1.35">' + esc(report.headline) + '</strong>' +
-      '<p style="margin:0;color:var(--txt);font-size:14px;line-height:1.5">' + esc(report.summary) + '</p>' +
-    '</div>' +
-    '<div class="card"><div class="eyebrow">' + L.compareHeader + '</div>' + notesHtml + '</div>' +
-    '<div class="card"><div class="eyebrow">' + L.nextTipHeader + '</div><p style="margin:0;font-size:14px;line-height:1.5">' + esc(report.coachTip) + '</p></div>' +
-    '<button class="primary" onclick="progressView()">' + L.seeChartBtn + '</button>';
+  document.getElementById('view').innerHTML=`
+  <button class="secondary back" onclick="home()">← Ekran główny</button>
+  <div class="row"><div><div class="eyebrow">ANALIZA TRENINGU ${code}</div><h1>Podsumowanie</h1></div><span class="tag ${isCut?'blue':''}">${phaseLabel(report.phase)}</span></div>
+  <p class="muted">${fmt(sessionObj.date)} • Tonaż: <b>${calcSessionVolume(sessionObj)} kg</b> • Cardio: <b>${sessionObj.cardio||0} min</b></p>
+  <div class="card ai-box ${isCut?'cut':''}"><div class="eyebrow">WERDYKT ANALIZY</div><strong style="font-size:17px;display:block;margin-bottom:8px">${esc(report.headline)}</strong><p style="margin:0;font-size:14px">${esc(report.summary)}</p></div>
+  <div class="card"><div class="eyebrow">PORÓWNANIE ĆWICZEŃ</div>${report.exNotes.length ? report.exNotes.map(n=>`<div class="ai-item"><div style="font-weight:750"><span class="badge-${n.status}">${n.status==='up'?'▲':(n.status==='dn'?'▼':'●')}</span> ${esc(n.name)}</div><div class="muted" style="font-size:13px">${esc(n.text)}</div></div>`).join('') : '<p class="muted">Brak danych do porównania.</p>'}</div>
+  <div class="card"><div class="eyebrow">WSKAZÓWKA</div><p style="margin:0;font-size:14px">${esc(report.coachTip)}</p></div>
+  <button class="primary" onclick="progressView()">ZOBACZ WYKRES PROGRESU 📈</button>`;
 }
 
-function setChartMetric(m){
-  chartMetric = m;
-  progressView();
-}
-
+function setChartMetric(m){ chartMetric = m; progressView(); }
 function progressView(){
- activeView='progress'; current=null; stopTimer();
- const L = t();
+ current=null; stopTimer();
  let all=[];
- ['A','B','C','D'].forEach(function(k){
-   (db.sessions[k]||[]).forEach(function(s){
-     all.push({id: s.id, date: s.date, code: k, volume: calcSessionVolume(s), cardioVal: Number(s.cardio)||0, bodyweight: s.bodyweight});
-   });
- });
- all.sort(function(a,b){ return new Date(a.date) - new Date(b.date); });
+ ['A','B','C','D'].forEach(k=>db.sessions[k].forEach(s=>all.push({...s, code:k, volume:calcSessionVolume(s), cardioVal:Number(s.cardio)||0})));
+ all.sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const totalVolume = all.reduce((sum,s)=>sum+s.volume,0);
+ const totalCardio = all.reduce((sum,s)=>sum+s.cardioVal,0);
+ let points = chartMetric === 'volume' ? all.map(s=>({label: fmtShort(s.date), code: s.code, val: s.volume})) :
+   (chartMetric === 'cardio' ? all.map(s=>({label: fmtShort(s.date), code: s.code, val: s.cardioVal})) :
+   [...db.bodyweight].sort((a,b)=>new Date(a.date)-new Date(b.date)).map(b=>({label: fmtShort(b.date), code: '', val: Number(b.weight)||0})));
+ const unit = chartMetric === 'cardio' ? 'min' : 'kg';
+ const color = chartMetric === 'volume' ? '#a3e635' : (chartMetric === 'cardio' ? '#38bdf8' : '#f59e0b');
+ const title = chartMetric === 'volume' ? 'TONAŻ Z ĆWICZEŃ Z OBCIĄŻENIEM' : (chartMetric === 'cardio' ? 'CZAS CARDIO (MIN)' : 'WAGA CIAŁA (KG)');
 
- const totalVolume = all.reduce(function(sum,s){ return sum + s.volume; }, 0);
- const totalCardio = all.reduce(function(sum,s){ return sum + s.cardioVal; }, 0);
-
- let points = [];
- let unit = '';
- let color = '#a3e635';
- let title = '';
-
- if(chartMetric === 'volume'){
-   points = all.map(function(s){ return {label: fmtShort(s.date), code: s.code, val: s.volume}; });
-   unit = 'kg';
-   color = '#a3e635';
-   title = L.chartVolTitle;
- } else if(chartMetric === 'cardio'){
-   points = all.map(function(s){ return {label: fmtShort(s.date), code: s.code, val: s.cardioVal}; });
-   unit = 'min';
-   color = '#38bdf8';
-   title = L.chartCardioTitle;
- } else {
-   const bwSorted = db.bodyweight.slice().sort(function(a,b){ return new Date(a.date) - new Date(b.date); });
-   points = bwSorted.map(function(b){ return {label: fmtShort(b.date), code: '', val: Number(b.weight)||0}; });
-   unit = 'kg';
-   color = '#f59e0b';
-   title = L.chartWeightTitle;
- }
-
- let chartHtml = '<p class="muted" style="padding:18px 0;text-align:center">' + L.noChartData + '</p>';
+ let chartHtml = '<p class="muted" style="padding:18px 0;text-align:center">Brak danych do wykresu.</p>';
  if(points.length > 0){
-   const padL = 28, padR = 28, padT = 32, padB = 38;
-   const stepX = 58;
+   const padL = 28, padR = 28, padT = 32, padB = 38, stepX = 58, h = 210;
    const w = Math.max(310, padL + padR + (points.length - 1) * stepX);
-   const h = 210;
-   const vals = points.map(function(p){ return p.val; });
-   const minV = Math.min.apply(null, vals);
-   const maxV = Math.max.apply(null, vals);
-   const span = (maxV - minV) || (maxV || 1);
-
-   const coords = points.map(function(p, idx){
-     const x = points.length === 1 ? w / 2 : padL + idx * stepX;
-     const norm = (maxV === minV) ? 0.5 : (p.val - minV) / span;
-     const y = (h - padB) - norm * (h - padT - padB);
-     return {label: p.label, code: p.code, val: p.val, x: x, y: y};
-   });
-
-   const poly = coords.map(function(c){ return c.x + ',' + c.y; }).join(' ');
-   const dotsHtml = coords.map(function(c){
-     return '<circle cx="' + c.x + '" cy="' + c.y + '" r="5" fill="#0d1015" stroke="' + color + '" stroke-width="3"/>' +
-       '<text x="' + c.x + '" y="' + (c.y - 11) + '" fill="#f3f5f7" font-size="11" font-weight="700" text-anchor="middle">' + c.val + '' +
-(c.code ? '' + c.code + '' : '') +
-'' + c.label + '';
-}).join('');
-chartHtml = '' +
-'' +
-(coords.length > 1 ? '' : '') +
-dotsHtml + '';
+   const vals = points.map(p=>p.val);
+   const minV = Math.min(...vals), maxV = Math.max(...vals), span = (maxV - minV) || (maxV || 1);
+   const coords = points.map((p, idx) => ({...p, x: points.length === 1 ? w/2 : padL + idx*stepX, y: (h-padB) - ((maxV===minV ? 0.5 : (p.val-minV)/span) * (h-padT-padB))}));
+   const poly = coords.map(c=>`${c.x},${c.y}`).join(' ');
+   chartHtml = `<div class="chart-scroll"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block"><line x1="12" y1="${h-padB}" x2="${w-12}" y2="${h-padB}" stroke="#2b3441" stroke-width="1"/>${coords.length>1?`<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" points="${poly}"/>`:''}${coords.map(c=>`<circle cx="${c.x}" cy="${c.y}" r="5" fill="#0d1015" stroke="${color}" stroke-width="3"/><text x="${c.x}" y="${c.y-11}" fill="#f3f5f7" font-size="11" font-weight="700" text-anchor="middle">${c.val}</text>${c.code?`<text x="${c.x}" y="${h-20}" fill="${color}" font-size="11" font-weight="800" text-anchor="middle">${c.code}</text>`:''}<text x="${c.x}" y="${h-6}" fill="#9ba7b5" font-size="10" text-anchor="middle">${c.label}</text>`).join('')}</svg></div>`;
+ }
+ document.getElementById('view').innerHTML=`
+ <button class="secondary back" onclick="home()">← Wróć</button>
+ <div class="eyebrow">ANALIZA WYNIKÓW</div><h1>Wykres progresu</h1>
+ <div class="tabs"><button class="${chartMetric==='volume'?'active':''}" onclick="setChartMetric('volume')">Tonaż (kg)</button><button class="${chartMetric==='cardio'?'active':''}" onclick="setChartMetric('cardio')">Cardio (min)</button><button class="${chartMetric==='weight'?'active':''}" onclick="setChartMetric('weight')">Waga (kg)</button></div>
+ <div class="card"><div class="eyebrow">${title} (${unit})</div>${chartHtml}</div>
+ <div class="stats-grid"><div class="stat-box"><b>${all.length}</b><span>Treningów</span></div><div class="stat-box"><b>${totalVolume.toLocaleString('pl-PL')} kg</b><span>Łączny tonaż</span></div><div class="stat-box"><b>${totalCardio} min</b><span>Łączne cardio</span></div></div>`;
 }
-const recentHtml = all.length ? '' + L.recentChartSessions + '' +
-all.slice().reverse().slice(0,10).map(function(s){
-return '' +
-'' + L.workoutName(s.code) + ' (' + fmt(s.date) + ')' +
-'' + L.tonnageLabel + ': ' + s.volume + ' kg • ' + L.cardioLabel + ': ' + s.cardioVal + ' min' + (s.bodyweight ? ' • ' + L.weightLabel + ': ' + s.bodyweight + ' kg' : '') + '' +
-'' + L.analysisBtn + '' +
-'';
-}).join('') + '' : '';
-document.getElementById('view').innerHTML =
-'' + L.back + '' +
-'' + L.resultsHeader + '' +
-'' + L.chartTitle + '' +
-'' + L.chartSub + '' +
-'' +
-'' + L.tabVolume + '' +
-'' + L.tabCardio + '' +
-'' + L.tabWeight + '' +
-'' +
-'' + title + ' (' + unit + ')' + chartHtml + '' +
-'' +
-'' + all.length + '' + L.statWorkouts + '' +
-'' + totalVolume.toLocaleString(localeCode()) + ' kg' + L.statTotalVol + '' +
-'' + totalCardio + ' min' + L.statTotalCardio + '' +
-'' + recentHtml;
-}
+
 function motivationView(){
-activeView='motivation'; current=null; stopTimer();
-const L = t();
-const ytId = 'xR-E2pwgFJo';
-const embedUrl = ['https://', 'youtube.com', '/embed/', ytId, '?rel=0&playsinline=1'].join('');
-const watchUrl = ['https://', 'youtube.com', '/watch?v=', ytId].join('');
-document.getElementById('view').innerHTML =
-'' + L.back + '' +
-'' + L.mindsetHeader + '' +
-'' + L.motivationTitle + '' +
-'' + L.motivationSub + '' +
-'' +
-'' + L.openYtBtn + '' +
-'' + L.ytNetNotice + '';
+ current=null; stopTimer();
+ const ytId = 'xR-E2pwgFJo';
+ const embedUrl = ['https://', 'youtube.com', '/embed/', ytId, '?rel=0&playsinline=1'].join('');
+ const watchUrl = ['https://', 'youtube.com', '/watch?v=', ytId].join('');
+ document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><div class="eyebrow">NASTAWIENIE</div><h1>Motywacja</h1><div class="card"><div class="video-wrap"><iframe src="${embedUrl}" title="Motywacja" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div><a href="${watchUrl}" target="_blank" rel="noopener" style="text-decoration:none;display:block;margin-top:12px"><button class="secondary" style="width:100%">Otwórz bezpośrednio w YouTube ↗</button></a>`;
 }
+
 function start(code){
-current=code; const prev=latest(code); draft={}; draftModes={};
-db.plans[code].forEach(function(name,i){
-const p = prev && prev.items && prev.items[i];
-draftModes[i] = (p && p.mode) || detectExerciseMode(name);
-if(p && Array.isArray(p.sets) && p.sets.length > 0){
-draft[i] = p.sets.map(function(s){
-return {weight: (s && s.weight !== undefined) ? s.weight : '', reps: (s && s.reps !== undefined) ? s.reps : ''};
-});
-} else {
-draft[i] = Array.from({length:DEFAULT_SETS}, function(){
-return {weight: (p && p.weight !== undefined) ? p.weight : '', reps: (p && p.reps !== undefined) ? p.reps : ''};
-});
+ current=code; const prev=latest(code); draft={}; draftModes={};
+ db.plans[code].forEach((name,i)=>{
+   const p = prev?.items?.[i];
+   draftModes[i] = p?.mode || detectExerciseMode(name);
+   draft[i] = (p && Array.isArray(p.sets) && p.sets.length > 0) ? p.sets.map(s=>({weight: s?.weight ?? '', reps: s?.reps ?? ''})) : Array.from({length:DEFAULT_SETS}, ()=>({weight: p?.weight ?? '', reps: p?.reps ?? ''}));
+ });
+ renderWorkout();
 }
-});
-renderWorkout();
-}
-function addSet(exIdx){
-const lastSet = draft[exIdx][draft[exIdx].length - 1];
-draft[exIdx].push({
-weight: lastSet ? lastSet.weight : '',
-reps: lastSet ? lastSet.reps : ''
-});
-renderWorkout();
-}
-function removeSet(exIdx, setIdx){
-if(draft[exIdx].length <= 1) return;
-draft[exIdx].splice(setIdx, 1);
-renderWorkout();
-}
+function addSet(exIdx){ const l = draft[exIdx][draft[exIdx].length-1]; draft[exIdx].push({weight: l?l.weight:'', reps: l?l.reps:''}); renderWorkout(); }
+function removeSet(exIdx, setIdx){ if(draft[exIdx].length <= 1) return; draft[exIdx].splice(setIdx, 1); renderWorkout(); }
 function editExerciseInline(idx){
-const currentName = displayExName(db.plans[current][idx]);
-const nextName = prompt(t().promptEditEx, currentName);
-if(nextName !== null && nextName.trim() !== ''){
-db.plans[current][idx] = nextName.trim();
-draftModes[idx] = detectExerciseMode(nextName.trim());
-persist();
-renderWorkout();
-}
+  const next = prompt('Wpisz nową nazwę ćwiczenia:', db.plans[current][idx]);
+  if(next && next.trim()){ db.plans[current][idx] = next.trim(); draftModes[idx] = detectExerciseMode(next.trim()); persist(); renderWorkout(); }
 }
 function formatPrev(item, modeOverride){
-if(!item) return '';
-const L = t();
-const mode = modeOverride || item.mode || detectExerciseMode(item.name || '');
-if(Array.isArray(item.sets)){
-const filled = item.sets.map(function(s,idx){
-if(mode === 'time') return s.weight !== '' ? 'S' + (idx+1) + ': ' + s.weight + 's' : null;
-if(mode === 'reps') return s.reps !== '' ? 'S' + (idx+1) + ': ' + s.reps + ' ' + L.repsUnit : null;
-if(s.weight === '' && s.reps === '') return null;
-return 'S' + (idx+1) + ': ' + (s.weight||'—') + 'kg×' + (s.reps||'—');
-}).filter(Boolean);
-return filled.length ? filled.join(' | ') : L.noEntries;
+  if(!item) return '';
+  const mode = modeOverride || item.mode || detectExerciseMode(item.name || '');
+  if(Array.isArray(item.sets)){
+    const f = item.sets.map((s,idx)=> mode==='time' ? (s.weight!==''?`S${idx+1}: ${s.weight}s`:null) : (mode==='reps' ? (s.reps!==''?`S${idx+1}: ${s.reps} powt.`:null) : (s.weight===''&&s.reps===''?null:`S${idx+1}: ${s.weight||'—'}kg×${s.reps||'—'}`))).filter(Boolean);
+    return f.length ? f.join(' | ') : 'Brak wpisów';
+  }
+  return (item.weight||'—')+' kg × '+(item.reps||'—');
 }
-if(mode === 'time') return item.weight ? item.weight + ' ' + L.secUnit : '—';
-if(mode === 'reps') return item.reps ? item.reps + ' ' + L.repsUnit : '—';
-return (item.weight||'—') + ' kg × ' + (item.reps||'—');
-}
+
 function renderWorkout(){
-activeView='workout';
-const L = t();
-const code=current, prev=latest(code);
-const isCut = db.phase === 'cut';
-const cardsHtml = db.plans[code].map(function(rawName,i){
-const name = displayExName(rawName);
-const mode = draftModes[i] || detectExerciseMode(rawName);
-const old = prev && prev.items && prev.items[i];
-const sets = draft[i];
-const badgeLabel = mode === 'time' ? L.modeTime : (mode === 'reps' ? L.modeReps : L.modeWeight);
-const badgeClass = mode === 'time' ? 'tag amber' : (mode === 'reps' ? 'tag blue' : 'tag');
-let headHtml = '';
-if(mode === 'time'){
-headHtml = '' + L.colSet + '' + L.colSec + '';
-} else if(mode === 'reps'){
-headHtml = '' + L.colSet + '' + L.colRepsOnly + '';
-} else {
-headHtml = '' + L.colSet + '' + L.colWeight + '' + L.colReps + '';
+ const code=current, prev=latest(code), isCut = db.phase === 'cut';
+ document.getElementById('view').innerHTML=`
+ <button class="secondary back" onclick="home()">← Wróć</button>
+ <div class="row"><div><div class="eyebrow">PLAN TRENINGOWY</div><h1>Trening ${code}</h1></div><span class="tag ${isCut?'blue':''}">${phaseLabel(db.phase)}</span></div>
+ <p class="muted">${prev?'Poprzedni zapis: '+fmt(prev.date):'Pierwszy zapis tego treningu.'}</p>
+ ${db.plans[code].map((name,i)=>{
+   const mode = draftModes[i] || detectExerciseMode(name);
+   const old = prev?.items?.[i];
+   const sets = draft[i];
+   const badge = mode === 'time' ? ['tag amber','CZAS ↻'] : (mode === 'reps' ? ['tag blue','TYLKO POWT. ↻'] : ['tag','CIĘŻAR ↻']);
+   const head = mode === 'weight' ? `<div class="set-head"><span>SERIA</span><span>CIĘŻAR (KG)</span><span>POWTÓRZENIA</span><span></span></div>` : `<div class="set-head single"><span>SERIA</span><span>${mode==='time'?'CZAS (SEK.)':'POWTÓRZENIA'}</span><span></span></div>`;
+   return `<article class="card"><div class="ex-head"><div class="exercise">${i+1}. ${esc(name)}</div><div class="ex-actions"><button class="${badge[0]}" onclick="cycleExerciseMode(${i})">${badge[1]}</button><button class="edit-mini" onclick="editExerciseInline(${i})">✎</button></div></div>${head}
+   ${sets.map((s,sIdx)=> mode==='weight' ?
+     `<div class="set-row"><span class="set-label">Seria ${sIdx+1}</span><input class="set-input" inputmode="decimal" type="number" step="any" placeholder="kg" value="${esc(s.weight)}" oninput="draft[${i}][${sIdx}].weight=this.value"><input class="set-input" inputmode="numeric" type="number" step="1" placeholder="powt." value="${esc(s.reps)}" oninput="draft[${i}][${sIdx}].reps=this.value"><button class="set-del" ${sets.length<=1?'disabled':''} onclick="removeSet(${i},${sIdx})">✕</button></div>` :
+     `<div class="set-row single"><span class="set-label">Seria ${sIdx+1}</span><input class="set-input" inputmode="numeric" type="number" step="any" placeholder="${mode==='time'?'np. 60':'np. 15'}" value="${esc(mode==='time'?s.weight:s.reps)}" oninput="draft[${i}][${sIdx}].${mode==='time'?'weight':'reps'}=this.value"><button class="set-del" ${sets.length<=1?'disabled':''} onclick="removeSet(${i},${sIdx})">✕</button></div>`
+   ).join('')}
+   <button class="add-set-btn" onclick="addSet(${i})">+ Dodaj serię</button>
+   ${old?`<p class="notice">Poprzednio: ${esc(formatPrev(old, mode))}</p>`:''}</article>`;
+ }).join('')}
+ <div class="card"><div class="eyebrow">CARDIO PO TRENINGU</div><div class="field"><label>Czas cardio (minuty) – opcjonalnie</label><input id="sessionCardio" type="number" inputmode="numeric" placeholder="np. 20" value="${prev?.cardio ?? ''}"></div></div>
+ <div class="card"><div class="eyebrow">WAGA CIAŁA</div><div class="field"><label>Waga (kg) – opcjonalnie</label><input id="sessionWeight" type="number" inputmode="decimal" step="0.1" placeholder="np. 82.5"></div></div>
+ <button class="primary" onclick="saveSession()">ZAKOŃCZ I ZAPISZ TRENING</button>`;
 }
-const setsHtml = sets.map(function(s,sIdx){
-const dis = sets.length <= 1 ? 'disabled' : '';
-if(mode === 'time'){
-return '' +
-'' + L.setLabel(sIdx+1) + '' +
-'' +
-'<button class="set-del" ' + dis + ' onclick="removeSet(' + i + ',' + sIdx + ')">✕' +
-'';
-}
-if(mode === 'reps'){
-return '' +
-'' + L.setLabel(sIdx+1) + '' +
-'' +
-'<button class="set-del" ' + dis + ' onclick="removeSet(' + i + ',' + sIdx + ')">✕' +
-'';
-}
-return '' +
-'' + L.setLabel(sIdx+1) + '' +
-'' +
-'' +
-'<button class="set-del" ' + dis + ' onclick="removeSet(' + i + ',' + sIdx + ')">✕' +
-'';
-}).join('');
-return '' +
-'' +
-'' + (i+1) + '. ' + esc(name) + '' +
-'' +
-'' + badgeLabel + '' +
-'✎' +
-'' +
-'' +
-headHtml + setsHtml +
-'' + L.addSetBtn + '' +
-(old ? '' + L.previously(esc(formatPrev(old, mode))) + '' : '') +
-'';
-}).join('');
-document.getElementById('view').innerHTML =
-'' + L.back + '' +
-'' + L.planHeader + '' + L.workoutName(code) + '' + phaseLabel(db.phase) + '' +
-'' + (prev ? L.prevLog(fmt(prev.date)) : L.firstLogNote) + '' +
-cardsHtml +
-'' + L.cardioHeader + '' + L.cardioField + '' +
-(prev && prev.cardio ? '' + L.prevCardio(prev.cardio) + '' : '') + '' +
-'' + L.bwHeader + '' + L.bwField + '' +
-'' + L.finishBtn + '' +
-'' + L.finishNotice + '';
-}
+
 function saveSession(){
-const code = current;
-const items = db.plans[code].map(function(rawName,i){
-const name = displayExName(rawName);
-const mode = draftModes[i] || detectExerciseMode(rawName);
-return {
-name: name,
-mode: mode,
-sets: draft[i].map(function(s){
-return {
-weight: (mode==='weight' || mode==='time') ? (s.weight===''?'':Number(s.weight)) : '',
-reps: (mode==='weight' || mode==='reps') ? (s.reps===''?'':Number(s.reps)) : ''
-};
-})
-};
-});
-const date = new Date().toISOString();
-const bwEl = document.getElementById('sessionWeight');
-const cardioEl = document.getElementById('sessionCardio');
-const bw = bwEl ? bwEl.value : '';
-const cardioVal = cardioEl ? cardioEl.value : '';
-const id = Date.now();
-const sessionObj = {
-id: id,
-date: date,
-phase: db.phase,
-items: items,
-cardio: (cardioVal !== '' && cardioVal !== undefined) ? Number(cardioVal) : 0,
-bodyweight: bw ? Number(bw) : null
-};
-db.sessions[code].unshift(sessionObj);
-if(bw) db.bodyweight.unshift({date: date, weight: Number(bw)});
-persist();
-analysisView(code, id);
+ const code = current;
+ const items=db.plans[code].map((name,i)=>{
+   const mode = draftModes[i] || detectExerciseMode(name);
+   return { name, mode, sets: draft[i].map(s=>({ weight: (mode==='weight'||mode==='time') && s.weight!=='' ? Number(s.weight) : '', reps: (mode==='weight'||mode==='reps') && s.reps!=='' ? Number(s.reps) : '' })) };
+ });
+ const date=new Date().toISOString(), bw=document.getElementById('sessionWeight')?.value, cardioVal=document.getElementById('sessionCardio')?.value, id=Date.now();
+ db.sessions[code].unshift({id, date, phase: db.phase, items, cardio: cardioVal!==''?Number(cardioVal):0, bodyweight: bw?Number(bw):null});
+ if(bw) db.bodyweight.unshift({date, weight:Number(bw)});
+ persist(); analysisView(code, id);
 }
+
 function historyView(){
-activeView='history'; current=null; stopTimer();
-const L = t();
-let all=[];
-['A','B','C','D'].forEach(function(k){
-(db.sessions[k]||[]).forEach(function(s){
-all.push({id: s.id, date: s.date, phase: s.phase, items: s.items, cardio: s.cardio, bodyweight: s.bodyweight, code: k});
-});
-});
-all.sort(function(a,b){ return new Date(b.date) - new Date(a.date); });
-const listHtml = all.length ? all.map(function(s){
-const itemsHtml = (s.items||[]).map(function(it){
-return '' + esc(displayExName(it.name)) + ': ' + esc(formatPrev(it)) + '';
-}).join('');
-return '' +
-'' + L.workoutName(s.code) + ' (' + phaseLabel(s.phase||'bulk') + ')' + fmt(s.date) + '' +
-itemsHtml +
-'' + L.sessionSummary + ': ' + L.tonnageLabel + ' ' + calcSessionVolume(s) + ' kg' + (s.cardio ? ' • ' + L.cardioLabel + ': ' + s.cardio + ' min' : '') + (s.bodyweight ? ' • ' + L.weightLabel + ': ' + s.bodyweight + ' kg' : '') + '' +
-'' +
-'' + L.analysisFullBtn + '' +
-'' + L.deleteBtn + '' +
-'' +
-'';
-}).join('') : '' + L.noHistory + '';
-document.getElementById('view').innerHTML =
-'' + L.back + '' +
-'' + L.historyTitle + '' +
-'' + L.historySub + '' + listHtml;
+ current=null; stopTimer(); let all=[];
+ ['A','B','C','D'].forEach(k=>db.sessions[k].forEach(s=>all.push({...s,code:k})));
+ all.sort((a,b)=>new Date(b.date)-new Date(a.date));
+ document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Historia</h1>${all.length?all.map(s=>`<div class="historyitem"><div class="row"><strong>Trening ${s.code} (${phaseLabel(s.phase||'bulk')})</strong><span class="tag">${fmt(s.date)}</span></div>${s.items.map(it=>`<div class="notice"><b>${esc(it.name)}:</b> ${esc(formatPrev(it))}</div>`).join('')}<div class="notice"><b>Podsumowanie:</b> Tonaż ${calcSessionVolume(s)} kg • Cardio: ${s.cardio||0} min</div><div class="row" style="margin-top:10px"><button class="secondary" style="flex:1" onclick="analysisView('${s.code}',${s.id})">📊 Analiza</button><button class="secondary danger" onclick="deleteSession('${s.code}',${s.id})">Usuń</button></div></div>`).join(''):'<div class="card muted">Brak zapisanych treningów.</div>'}`;
 }
-function deleteSession(code,id){if(confirm(t().confirmDeleteSession)){db.sessions[code]=db.sessions[code].filter(function(x){return x.id!==id;});persist();historyView();}}
-function weightView(){
-activeView='weight'; current=null; stopTimer();
-const L = t(); const list=db.bodyweight;
-const listHtml = list.length ? list.map(function(x){
-return '' + x.weight + ' kg' + fmt(x.date) + '';
-}).join('') : '' + L.noMeasurements + '';
-document.getElementById('view').innerHTML =
-'' + L.back + '' +
-'' + L.bwTitle + '' +
-'' + L.bwNewLabel + '' + L.saveMeasureBtn + '' +
-'' + L.bwHistoryTitle + '' + listHtml;
-}
-function addWeight(){const v=Number(document.getElementById('bwInput').value);if(!v)return alert(t().alertEnterWeight);db.bodyweight.unshift({date:new Date().toISOString(),weight:v});persist();weightView();}
-function timerView(){
-activeView='timer'; current=null; const L = t();
-document.getElementById('view').innerHTML =
-'' + L.back + '' +
-'' + L.timerTitle + '' +
-'' + L.timeLeftHeader + '' + clock(timerLeft) + '' +
-'60 s90 s120 s' +
-'' + (timerInterval?L.pauseBtn:L.startBtn) + '' + L.resetBtn + '';
-}
-function clock(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-function setTimer(n){timerLeft=n;updateClock();}
-function updateClock(){const e=document.getElementById('clock');if(e)e.textContent=clock(timerLeft);}
-function toggleTimer(){const L=t(), b=document.getElementById('timerToggle');if(timerInterval){stopTimer();if(b)b.textContent=L.resumeBtn;}else{if(b)b.textContent=L.pauseBtn;timerInterval=setInterval(function(){timerLeft--;updateClock();if(timerLeft<=0){stopTimer();if(b)b.textContent=L.startBtn;if(navigator.vibrate)navigator.vibrate( [300, 150, 300]);alert(L.restOverAlert);}},1000);}}
-function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
-function resetTimer(){stopTimer();timerLeft=90;updateClock();const b=document.getElementById('timerToggle');if(b)b.textContent=t().startBtn;}
-function setPlanTab(code){editPlanTab=code;backupView();}
-function updatePlanItem(idx,val){db.plans[editPlanTab][idx]=val;persist();}
-function removePlanItem(idx){
-const L = t();
-if(db.plans[editPlanTab].length<=1) return alert(L.alertMinOneEx);
-if(confirm(L.confirmDelEx)){
-db.plans[editPlanTab].splice(idx,1);
-persist();
-backupView();
-}
-}
-function addPlanItem(){
-db.plans[editPlanTab].push(t().newExDefault);
-persist();
-backupView();
-}
-function resetDefaultPlans(){
-if(confirm(t().confirmResetPlans)){
-db.plans = cloneDefaultPlans(db.lang);
-persist();
-backupView();
-}
-}
+function deleteSession(code,id){ if(confirm('Usunąć ten trening?')){ db.sessions[code]=db.sessions[code].filter(x=>x.id!==id); persist(); historyView(); } }
+function weightView(){ current=null; stopTimer(); const list=db.bodyweight; document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Waga ciała</h1><div class="card"><div class="field"><label>Nowy pomiar (kg)</label><input id="bwInput" type="number" step="0.1" inputmode="decimal" placeholder="np. 82.5"></div><button class="primary" onclick="addWeight()">ZAPISZ POMIAR</button></div>${list.map(x=>`<div class="historyitem row"><b>${x.weight} kg</b><span class="notice">${fmt(x.date)}</span></div>`).join('')}`; }
+function addWeight(){ const v=Number(document.getElementById('bwInput').value); if(!v) return alert('Wpisz wagę.'); db.bodyweight.unshift({date:new Date().toISOString(),weight:v}); persist(); weightView(); }
+function timerView(){ current=null; document.getElementById('view').innerHTML=`<button class="secondary back" onclick="home()">← Wróć</button><h1>Stoper przerw</h1><div class="card"><div class="timer" id="clock">${clock(timerLeft)}</div><div class="timercontrols"><button class="secondary" onclick="setTimer(60)">60 s</button><button class="secondary" onclick="setTimer(90)">90 s</button><button class="secondary" onclick="setTimer(120)">120 s</button></div><div class="timercontrols" style="margin-top:10px"><button class="primary" onclick="toggleTimer()" id="timerToggle">START</button><button class="secondary" onclick="resetTimer()">RESET</button></div></div>`; }
+function clock(n){ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); }
+function setTimer(n){ timerLeft=n; updateClock(); }
+function updateClock(){ const e=document.getElementById('clock'); if(e) e.textContent=clock(timerLeft); }
+function toggleTimer(){ const b=document.getElementById('timerToggle'); if(timerInterval){ stopTimer(); if(b)b.textContent='WZNÓW'; } else { if(b)b.textContent='PAUZA'; timerInterval=setInterval(()=>{ timerLeft--; updateClock(); if(timerLeft<=0){ stopTimer(); if(b)b.textContent='START'; alert('Koniec przerwy!'); } },1000); } }
+function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; } }
+function resetTimer(){ stopTimer(); timerLeft=90; updateClock(); const b=document.getElementById('timerToggle'); if(b)b.textContent='START'; }
+
+function setPlanTab(code){ editPlanTab=code; backupView(); }
+function updatePlanItem(idx,val){ db.plans[editPlanTab][idx]=val; persist(); }
+function removePlanItem(idx){ if(db.plans[editPlanTab].length>1 && confirm('Usunąć?')){ db.plans[editPlanTab].splice(idx,1); persist(); backupView(); } }
+function addPlanItem(){ db.plans[editPlanTab].push('Nowe ćwiczenie'); persist(); backupView(); }
+function resetDefaultPlans(){ if(confirm('Przywrócić domyślne plany?')){ db.plans = cloneDefaultPlans(); persist(); backupView(); } }
+
 function backupView(){
-activeView='settings'; current=null; stopTimer();
-const L = t();
-const list = db.plans[editPlanTab];
-const isCut = db.phase === 'cut';
-const tabsHtml = ['A','B','C','D'].map(function(k){
-return '' + L.planTab(k) + '';
-}).join('');
-const rowsHtml = list.map(function(name,i){
-return '' +
-'' +
-'✕' +
-'';
-}).join('');
-document.getElementById('view').innerHTML =
-'' + L.back + '' +
-'' + L.settingsTitle + '' +
-'' +
-'' + L.stageSettingsHeader + '' +
-'' + L.stageSettingsSub + '' +
-'' +
-'' + L.bulkTitle + '' + L.bulkSubShort + '' +
-'' + L.cutTitle + '' + L.cutSubShort + '' +
-'' +
-'' +
-'' +
-'' + L.editPlansHeader + '' +
-'' + L.editPlansSub + '' +
-'' + tabsHtml + '' + rowsHtml +
-'' +
-'' + L.addExBtn + '' +
-'' + L.resetPlansBtn + '' +
-'' +
-'' +
-'' + L.exportTitle + '' + L.exportSub + '' + L.exportBtn + '' +
-'' + L.importTitle + '' + L.importSub + '' + L.importBtn + '';
+ current=null; stopTimer(); const list = db.plans[editPlanTab];
+ document.getElementById('view').innerHTML=`
+ <button class="secondary back" onclick="home()">← Wróć</button><h1>Ustawienia</h1>
+ <div class="card"><div class="eyebrow">EDYCJA PLANÓW</div><div class="tabs">${['A','B','C','D'].map(k=>`<button class="${editPlanTab===k?'active':''}" onclick="setPlanTab('${k}')">Plan ${k}</button>`).join('')}</div>
+ ${list.map((name,i)=>`<div class="plan-row"><input type="text" value="${esc(name)}" onchange="updatePlanItem(${i},this.value)"><button class="secondary danger" onclick="removePlanItem(${i})">✕</button></div>`).join('')}
+ <div class="row" style="margin-top:10px"><button class="secondary" style="flex:1" onclick="addPlanItem()">+ Dodaj ćwiczenie</button><button class="secondary danger" onclick="resetDefaultPlans()">Resetuj</button></div></div>
+ <div class="card"><b>Kopia zapasowa</b><button class="primary" onclick="exportData()">POBIERZ KOPIĘ</button><input type="file" id="importFile" accept="application/json" style="margin-top:12px"><button class="primary" onclick="importData()">PRZYWRÓĆ DANE</button></div>`;
 }
-function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);}
-function importData(){const L=t(), f=document.getElementById('importFile').files [0];if(!f)return alert(L.alertSelectFile);const r=new FileReader();r.onload=function(){try{const x=JSON.parse(r.result);if(!x.sessions||!x.bodyweight)throw Error();if(confirm(L.confirmImport)){if(!x.lang)x.lang='pl';if(!x.plans)x.plans=cloneDefaultPlans(x.lang);if(!x.phase)x.phase='bulk';if(!x.exModes)x.exModes={};db=x;persist();updateTopLangBtn();home();}}catch(e){alert(L.alertBadFile);}};r.readAsText(f);}
+function exportData(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download='gym-tracker-kopia.json'; a.click(); }
+function importData(){ const f=document.getElementById('importFile').files[0]; if(!f) return alert('Wybierz plik.'); const r=new FileReader(); r.onload=()=>{ try{ const x=JSON.parse(r.result); if(!x.sessions) throw Error(); db=x; persist(); home(); }catch(e){ alert('Błędny plik.'); } }; r.readAsText(f); }
 document.getElementById('settingsBtn').onclick=backupView;
-document.getElementById('langBtn').onclick=toggleLanguage;
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(function(){});
-updateTopLangBtn();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 home();
 </script></body></html>
