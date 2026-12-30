@@ -670,6 +670,16 @@ function toggleTimer(){ const b = document.getElementById('timerToggle'); if(tim
 function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
 function resetTimer(){ stopTimer(); timerLeft = 90; updateClock(); const b = document.getElementById('timerToggle'); if(b) b.textContent = 'START'; }
 
+function resetProgressHistory(){
+  if(confirm('Are you sure you want to reset your LVL, EXP, and workout history? (Your custom workout plans will remain untouched).')){
+    db.logs = [];
+    if(db.sessions) db.sessions = {};
+    persist();
+    alert('LVL and workout history have been reset to LVL 1!');
+    home();
+  }
+}
+  
 function backupView(){
   currentPlanId = null; stopTimer(); stopWorkoutRest();
   const plansListHtml = db.customPlans.length ? db.customPlans.map(function(p){
@@ -685,11 +695,16 @@ function backupView(){
     ? tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'CLOUD ACCOUNT') + tag('p', 'class="muted" style="margin-top:0"', 'Signed in: ' + esc(currentUser.email)) + tag('button', 'class="secondary danger" style="width:100%" onclick="doLogout()"', 'SIGN OUT'))
     : tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'CLOUD ACCOUNT') + tag('button', 'class="primary" onclick="authView()"', 'SIGN IN / CREATE ACCOUNT'));
 
-  document.getElementById('view').innerHTML =
+    document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Back') + tag('h1', '', 'Settings') + accBox +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'YOUR WORKOUT PLANS') + plansListHtml +
       tag('button', 'class="add-set-btn" style="margin-top:8px" onclick="openPlanEditor(null)"', '+ Add new workout plan')) +
-    tag('div', 'class="card"', tag('b', '', 'Backup (file)') + tag('button', 'class="primary" onclick="exportData()"', 'DOWNLOAD BACKUP') + fileIn + tag('button', 'class="primary" onclick="importData()"', 'RESTORE DATA'));
+    tag('div', 'class="card"', tag('b', '', 'Backup (file)') + tag('button', 'class="primary" onclick="exportData()"', 'DOWNLOAD BACKUP') + fileIn + tag('button', 'class="primary" onclick="importData()"', 'RESTORE DATA')) +
+    tag('div', 'class="card"',
+      tag('div', 'class="eyebrow" style="color:var(--red)"', 'RESET ZONE') +
+      tag('p', 'class="muted" style="margin-top:0;font-size:13px"', 'Deletes logged test sessions and resets your character back to LVL 1 (0 EXP). Your workout plans will be kept.') +
+      tag('button', 'class="secondary danger" style="width:100%" onclick="resetProgressHistory()"', '🗑 RESET LVL & HISTORY')
+    );
 }
 
 function exportData(){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], {type: 'application/json'})); a.download = 'gym-tracker-backup.json'; a.click(); }
