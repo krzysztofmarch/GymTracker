@@ -25,7 +25,7 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
 .phase-btn.active-bulk b{color:var(--green)}
 .phase-btn.active-cut{border-color:var(--blue);background:#132638}
 .phase-btn.active-cut b{color:var(--blue)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px;display:flex;flex-direction:column;justify-content:space-between}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:28px;font-weight:900;color:var(--green);line-height:1.1;word-break:break-word}.workout small{display:block;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.workout{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;min-height:124px;display:flex;flex-direction:column;justify-content:space-between}.workout:active,.primary:active{transform:scale(.985)}.letter{font-size:20px;font-weight:900;color:var(--green);line-height:1.1;word-break:break-word}.workout small{display:block;color:var(--muted);margin-top:5px}
 .workout.add-new{border:1px dashed var(--green);background:linear-gradient(135deg,#182216,#151a22);align-items:center;justify-content:center;text-align:center}
 .workout.full{grid-column:1 / -1;min-height:auto;display:flex;flex-direction:row;align-items:center;justify-content:space-between;border-color:var(--green2);background:linear-gradient(135deg,#1b2419,#171c24)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.exercise{font-weight:750;line-height:1.3;flex:1}
@@ -435,8 +435,7 @@ function home(){
         tag('div', 'class="row" style="align-items:flex-start"',
           tag('div', 'class="letter"', esc(shortTitle)) +
           tag('span', 'class="edit-mini" onclick="event.stopPropagation();openPlanEditor(\'' + p.id + '\')"', '✎')
-        ) +
-        tag('b', 'style="display:block;margin-top:6px"', esc(p.name))
+        ) 
       ) +
       tag('div', '',
         tag('small', '', p.items.length + ' exercises') +
