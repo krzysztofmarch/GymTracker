@@ -146,6 +146,14 @@ function load(){
   return normalizeDb(data);
 }
 
+function clampSetVal(el, max){
+  if(el.value === '') return '';
+  let n = Number(el.value);
+  if(isNaN(n) || n < 0){ n = 0; el.value = 0; }
+  if(n > max){ n = max; el.value = max; }
+  return el.value;
+}
+
 function saveLocalOnly(){
   if(currentPlanId){
     db.activeDrafts[currentPlanId] = { sets: draft, modes: draftModes, units: draftUnits, updatedAt: Date.now() };
@@ -370,10 +378,10 @@ function home(){
   const hero = tag('section', 'class="hero"',
     tag('div', 'class="row"', tag('div', 'class="eyebrow" style="margin:0"', 'CURRENT PHASE') + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(db.phase))) +
     tag('h1', 'style="margin-top:8px"', 'Ready to train?') +
-    tag('p', '', 'Select your current training phase to tailor post-workout analysis:') +
+    tag('p', '', 'Choose your current phase so analysis adapts to your goal:') +
     tag('div', 'class="phase-switch"',
-      tag('button', 'class="phase-btn ' + (!isCut ? 'active-bulk' : '') + '" onclick="setPhase(\'bulk\')"', tag('b', '', '💪 Bulking Phase') + tag('small', '', 'Strength & volume gains')) +
-      tag('button', 'class="phase-btn ' + (isCut ? 'active-cut' : '') + '" onclick="setPhase(\'cut\')"', tag('b', '', '🔥 Cutting Phase') + tag('small', '', 'Strength retention & cardio'))
+      tag('button', 'class="phase-btn ' + (!isCut ? 'active-bulk' : '') + '" onclick="setPhase(\'bulk\')"', tag('b', '', '💪 Bulking') + tag('small', '', 'Strength & volume progression')) +
+      tag('button', 'class="phase-btn ' + (isCut ? 'active-cut' : '') + '" onclick="setPhase(\'cut\')"', tag('b', '', '🔥 Cutting') + tag('small', '', 'Strength retention & cardio'))
     )
   );
 
@@ -401,11 +409,11 @@ function home(){
   );
 
   const tools = tag('div', 'class="grid"',
-    tag('button', 'class="workout" onclick="progressView()"', tag('div', 'class="letter"', '📈') + tag('b', '', 'Level & EXP') + tag('small', '', 'RPG System • LVL')) +
-    tag('button', 'class="workout" onclick="historyView()"', tag('div', 'class="letter"', '↗') + tag('b', '', 'History & Analysis') + tag('small', '', 'Workout comparisons')) +
-    tag('button', 'class="workout" onclick="timerView()"', tag('div', 'class="letter"', '◷') + tag('b', '', 'Rest Timer') + tag('small', '', 'Countdown between sets')) +
-    tag('button', 'class="workout" onclick="weightView()"', tag('div', 'class="letter"', '⚖') + tag('b', '', 'Bodyweight') + tag('small', '', 'Weight log over time')) +
-    tag('button', 'class="workout" onclick="calorieView()"', tag('div', 'class="letter"', '🔥') + tag('b', '', 'Calorie Calculator') + tag('small', '', 'Kcal, macros & weekly AI')) +
+    tag('button', 'class="workout" onclick="progressView()"', tag('div', 'class="letter"', '📈') + tag('b', '', 'Level & EXP') + tag('small', '', 'RPG system • LVL')) +
+    tag('button', 'class="workout" onclick="historyView()"', tag('div', 'class="letter"', '↗') + tag('b', '', 'History & analysis') + tag('small', '', 'Session comparisons')) +
+    tag('button', 'class="workout" onclick="timerView()"', tag('div', 'class="letter"', '◷') + tag('b', '', 'Rest timer') + tag('small', '', 'Countdown clock')) +
+    tag('button', 'class="workout" onclick="weightView()"', tag('div', 'class="letter"', '⚖') + tag('b', '', 'Bodyweight') + tag('small', '', 'Track over time')) +
+    tag('button', 'class="workout" onclick="calorieView()"', tag('div', 'class="letter"', '🔥') + tag('b', '', 'Calorie calc') + tag('small', '', 'Calories & weight check-in')) +
     tag('button', 'class="workout full" onclick="motivationView()"', tag('div', '', tag('b', '', 'MOTIVATION') + tag('small', '', 'Pre-set energy boost')) + tag('div', 'class="letter"', '▶'))
   );
 
@@ -415,8 +423,8 @@ function home(){
     tag('div', 'class="grid"', wCards + addPlanCard) +
     tag('div', 'class="section"', tag('h2', '', 'Your tools') + tools) +
     tag('div', 'style="margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center"',
-      tag('p', 'class="notice" style="margin:0 0 8px"', '☁ Online Mode: Your workout plans and progress sync automatically with your cloud account. Offline Mode: Works fully without internet at the gym and syncs your logs once you are back online.') +
-      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof Marchewczyński. All rights reserved.')
+      tag('p', 'class="notice" style="margin:0 0 8px"', '☁ Online Mode: Your plans and logs sync automatically with your cloud account. Offline Mode: works completely without internet at the gym and syncs once reconnected.') +
+      tag('p', 'class="notice" style="margin:0;opacity:.75"', '© 2026 Gym Tracker • Krzysztof March. All rights reserved.')
     );
 }
 
@@ -434,7 +442,7 @@ function analysisView(logId){
       tag('div', 'style="font-weight:750"', tag('span', 'class="badge-' + n.status + '"', icon) + ' ' + esc(n.name)) +
       tag('div', 'class="muted" style="font-size:13px"', esc(n.text))
     );
-  }).join('') : tag('p', 'class="muted"', 'No data to compare.');
+  }).join('') : tag('p', 'class="muted"', 'No comparison data yet.');
 
   document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Home') +
@@ -465,7 +473,7 @@ function motivationView(){
     tag('button', 'class="secondary back" onclick="home()"', '← Back') +
     tag('div', 'class="eyebrow"', 'MINDSET') + tag('h1', '', 'Motivation') +
     tag('div', 'class="card"', tag('div', 'class="video-wrap"', tag('iframe', 'src="' + embedUrl + '" title="Motivation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen', ''))) +
-    tag('a', 'href="' + watchUrl + '" target="_blank" rel="noopener" style="text-decoration:none;display:block;margin-top:12px"', tag('button', 'class="secondary" style="width:100%"', 'Open directly in YouTube ↗'));
+    tag('a', 'href="' + watchUrl + '" target="_blank" rel="noopener" style="text-decoration:none;display:block;margin-top:12px"', tag('button', 'class="secondary" style="width:100%"', 'Open on YouTube ↗'));
 }
 function playBeep(){
   try{
@@ -519,7 +527,7 @@ function startWorkoutRest(sec){
       clearInterval(workoutRestInterval);
       workoutRestInterval = null;
       workoutRestEnd = 0;
-      notifyRestFinished('Rest time is over! Ready for the next set.');
+      notifyRestFinished('Rest complete! Time for your next set.');
     }
   }, 500);
 }
@@ -551,7 +559,7 @@ document.addEventListener('visibilitychange', function(){
     if(left <= 0){
       if(workoutRestInterval){ clearInterval(workoutRestInterval); workoutRestInterval = null; }
       workoutRestEnd = 0;
-      notifyRestFinished('Rest time is over! Ready for the next set.');
+      notifyRestFinished('Rest complete! Time for your next set.');
     }
   }
 });
@@ -676,14 +684,16 @@ function renderWorkout(){
       const chkBtn = tag('button', 'class="set-chk' + (s.done ? ' checked' : '') + '" onclick="toggleSetDone(' + i + ',' + sIdx + ')"', '✓');
       const delBtn = tag('button', 'class="set-del" ' + dis + ' onclick="removeSet(' + i + ',' + sIdx + ')"', '✕');
       if(mode === 'weight'){
-        const wIn = voidTag('input', 'class="set-input" inputmode="decimal" type="number" step="any" placeholder="' + unit + '" value="' + esc(s.weight) + '" oninput="draft[' + i + '][' + sIdx + '].weight=this.value;saveLocalOnly()"');
-        const rIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="1" placeholder="reps" value="' + esc(s.reps) + '" oninput="draft[' + i + '][' + sIdx + '].reps=this.value;saveLocalOnly()"');
+        const maxW = unit === 'lb' ? 1100 : 500;
+        const wIn = voidTag('input', 'class="set-input" inputmode="decimal" type="number" min="0" max="' + maxW + '" step="any" placeholder="' + unit + '" value="' + esc(s.weight) + '" oninput="draft[' + i + '][' + sIdx + '].weight=clampSetVal(this,' + maxW + ');saveLocalOnly()"');
+        const rIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" min="0" max="100" step="1" placeholder="reps" value="' + esc(s.reps) + '" oninput="draft[' + i + '][' + sIdx + '].reps=clampSetVal(this,100);saveLocalOnly()"');
         return tag('div', 'class="set-row' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + wIn + rIn + chkBtn + delBtn);
       }
       const field = mode === 'time' ? 'weight' : 'reps';
       const val = mode === 'time' ? s.weight : s.reps;
       const ph = mode === 'time' ? 'e.g. 60' : 'e.g. 15';
-      const sIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" step="any" placeholder="' + ph + '" value="' + esc(val) + '" oninput="draft[' + i + '][' + sIdx + '].' + field + '=this.value;saveLocalOnly()"');
+      const maxSingle = mode === 'time' ? 600 : 100;
+      const sIn = voidTag('input', 'class="set-input" inputmode="numeric" type="number" min="0" max="' + maxSingle + '" step="any" placeholder="' + ph + '" value="' + esc(val) + '" oninput="draft[' + i + '][' + sIdx + '].' + field + '=clampSetVal(this,' + maxSingle + ');saveLocalOnly()"');
       return tag('div', 'class="set-row single' + (s.done ? ' done' : '') + '"', tag('span', 'class="set-label"', 'S' + (sIdx + 1)) + sIn + chkBtn + delBtn);
     }).join('');
 
@@ -693,22 +703,22 @@ function renderWorkout(){
         tag('div', 'class="ex-actions"', unitBtn + tag('button', 'class="' + badgeCls + '" onclick="cycleExerciseMode(' + i + ')"', badgeTxt) + tag('button', 'class="edit-mini" onclick="editExerciseInline(' + i + ')"', '✎'))
       ) + head + rows +
       tag('button', 'class="add-set-btn" onclick="addSet(' + i + ')"', '+ Add set') +
-      (old ? tag('p', 'class="notice"', 'Previously (in kg): ' + esc(formatPrev(old, mode))) : '')
+      (old ? tag('p', 'class="notice"', 'Previous (in kg): ' + esc(formatPrev(old, mode))) : '')
     );
   }).join('');
 
-  const cardioInput = voidTag('input', 'id="sessionCardio" type="number" inputmode="numeric" placeholder="e.g. 20" value="' + (prev && prev.cardio ? prev.cardio : '') + '"');
-  const weightInput = voidTag('input', 'id="sessionWeight" type="number" inputmode="decimal" step="0.1" placeholder="e.g. 82.5"');
+  const cardioInput = voidTag('input', 'id="sessionCardio" type="number" min="0" max="240" inputmode="numeric" placeholder="e.g. 20" value="' + (prev && prev.cardio ? prev.cardio : '') + '" oninput="clampSetVal(this,240)"');
+  const weightInput = voidTag('input', 'id="sessionWeight" type="number" min="30" max="300" inputmode="decimal" step="0.1" placeholder="e.g. 82.5"');
 
   document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Back') +
     restBar +
     tag('div', 'class="row"', tag('div', '', tag('div', 'class="eyebrow"', 'REST: ' + (plan.restSec || 90) + ' S') + tag('h1', '', esc(plan.name))) + tag('span', 'class="tag ' + (isCut ? 'blue' : '') + '"', phaseLabel(db.phase))) +
-    tag('p', 'class="muted"', prev ? 'Previous session: ' + fmt(prev.date) : 'First logged session for this plan.') +
+    tag('p', 'class="muted"', prev ? 'Last log: ' + fmt(prev.date) : 'First log for this plan.') +
     tag('button', 'class="secondary" style="width:100%;margin-bottom:8px;font-size:13px;font-weight:700" onclick="uncheckAllSets()"', '↺ Uncheck all sets') +
     cardsHtml +
-    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'POST-WORKOUT CARDIO') + tag('div', 'class="field"', tag('label', '', 'Cardio duration (minutes) - optional') + cardioInput)) +
-    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'BODYWEIGHT') + tag('div', 'class="field"', tag('label', '', 'Bodyweight (kg) - optional') + weightInput)) +
+    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'POST-WORKOUT CARDIO') + tag('div', 'class="field"', tag('label', '', 'Cardio duration (minutes, max 240) – optional') + cardioInput)) +
+    tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'BODYWEIGHT') + tag('div', 'class="field"', tag('label', '', 'Weight (kg) – optional') + weightInput)) +
     tag('button', 'class="primary" onclick="saveSession()"', 'FINISH & SAVE WORKOUT');
 }
 
@@ -720,24 +730,25 @@ function saveSession(){
     const mode = draftModes[i] || detectExerciseMode(name);
     const unit = draftUnits[i] || 'kg';
     const mult = (mode === 'weight' && unit === 'lb') ? 0.453592 : 1;
+    const maxW = mode === 'time' ? 600 : (unit === 'lb' ? 1100 : 500);
     return {
       name: name, mode: mode,
       sets: draft[i].map(function(s){
-        const rawW = (mode === 'weight' || mode === 'time') && s.weight !== '' ? Number(s.weight) : '';
+        const rawW = (mode === 'weight' || mode === 'time') && s.weight !== '' ? Math.min(maxW, Math.max(0, Number(s.weight) || 0)) : '';
         const convW = (rawW !== '' && mode === 'weight' && unit === 'lb') ? Math.round(rawW * mult * 10) / 10 : rawW;
-        return {
-          weight: convW,
-          reps: (mode === 'weight' || mode === 'reps') && s.reps !== '' ? Number(s.reps) : ''
-        };
+        const rawR = (mode === 'weight' || mode === 'reps') && s.reps !== '' ? Math.min(100, Math.max(0, Math.round(Number(s.reps) || 0))) : '';
+        return { weight: convW, reps: rawR };
       })
     };
   });
   const date = new Date().toISOString();
-  const bw = document.getElementById('sessionWeight') ? document.getElementById('sessionWeight').value : '';
+  const bwRaw = document.getElementById('sessionWeight') ? Number(document.getElementById('sessionWeight').value) : 0;
+  const bw = (bwRaw >= 30 && bwRaw <= 300) ? bwRaw : null;
   const cardioVal = document.getElementById('sessionCardio') ? document.getElementById('sessionCardio').value : '';
+  const cardioNum = cardioVal !== '' ? Math.min(240, Math.max(0, Math.round(Number(cardioVal) || 0))) : 0;
   const id = Date.now();
-  db.logs.unshift({id: id, planId: plan.id, planName: plan.name, date: date, phase: db.phase, items: items, cardio: cardioVal !== '' ? Number(cardioVal) : 0, bodyweight: bw ? Number(bw) : null});
-  if(bw) db.bodyweight.unshift({date: date, weight: Number(bw)});
+  db.logs.unshift({id: id, planId: plan.id, planName: plan.name, date: date, phase: db.phase, items: items, cardio: cardioNum, bodyweight: bw});
+  if(bw) db.bodyweight.unshift({date: date, weight: bw});
   if(db.activeDrafts) delete db.activeDrafts[plan.id];
   persist();
   analysisView(id);
@@ -754,18 +765,18 @@ function historyView(){
       tag('div', 'class="notice"', tag('b', '', 'Summary:') + ' Volume ' + calcSessionVolume(s) + ' kg • Cardio: ' + (s.cardio || 0) + ' min') +
       tag('div', 'class="row" style="margin-top:10px"', tag('button', 'class="secondary" style="flex:1" onclick="analysisView(' + s.id + ')"', '📊 Analysis') + tag('button', 'class="secondary danger" onclick="deleteSession(' + s.id + ')"', 'Delete'))
     );
-  }).join('') : tag('div', 'class="card muted"', 'No workouts logged yet.');
+  }).join('') : tag('div', 'class="card muted"', 'No saved workouts yet.');
   document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Back') + tag('h1', '', 'History') + listHtml;
 }
 
-function deleteSession(id){ if(confirm('Delete this workout log?')){ db.logs = db.logs.filter(function(x){ return x.id !== id; }); persist(); historyView(); } }
+function deleteSession(id){ if(confirm('Delete this workout from history?')){ db.logs = db.logs.filter(function(x){ return x.id !== id; }); persist(); historyView(); } }
 function weightView(){
   currentPlanId = null; stopTimer(); stopWorkoutRest(); const list = db.bodyweight;
-  const bwIn = voidTag('input', 'id="bwInput" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 82.5"');
+  const bwIn = voidTag('input', 'id="bwInput" type="number" min="30" max="300" step="0.1" inputmode="decimal" placeholder="e.g. 82.5"');
   const rows = list.map(function(x){ return tag('div', 'class="historyitem row"', tag('b', '', x.weight + ' kg') + tag('span', 'class="notice"', fmt(x.date))); }).join('');
-  document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Back') + tag('h1', '', 'Bodyweight') + tag('div', 'class="card"', tag('div', 'class="field"', tag('label', '', 'New measurement (kg)') + bwIn) + tag('button', 'class="primary" onclick="addWeight()"', 'SAVE MEASUREMENT')) + rows;
+  document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Back') + tag('h1', '', 'Bodyweight') + tag('div', 'class="card"', tag('div', 'class="field"', tag('label', '', 'New measurement (30–300 kg)') + bwIn) + tag('button', 'class="primary" onclick="addWeight()"', 'SAVE MEASUREMENT')) + rows;
 }
-function addWeight(){ const v = Number(document.getElementById('bwInput').value); if(!v) return alert('Please enter weight.'); db.bodyweight.unshift({date: new Date().toISOString(), weight: v}); persist(); weightView(); }
+function addWeight(){ const v = Number(document.getElementById('bwInput').value); if(!v || v < 30 || v > 300) return alert('Enter a valid weight (30–300 kg).'); db.bodyweight.unshift({date: new Date().toISOString(), weight: v}); persist(); weightView(); }
 function timerView(){
   currentPlanId = null; stopWorkoutRest();
   document.getElementById('view').innerHTML = tag('button', 'class="secondary back" onclick="home()"', '← Back') + tag('h1', '', 'Rest Timer') +
@@ -785,7 +796,7 @@ function toggleTimer(){
     timerInterval = setInterval(function(){
       timerLeft = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
       updateClock();
-      if(timerLeft <= 0){ stopTimer(); if(b) b.textContent = 'START'; notifyRestFinished('Rest time is over!'); }
+      if(timerLeft <= 0){ stopTimer(); if(b) b.textContent = 'START'; notifyRestFinished('Rest complete!'); }
     }, 500);
   }
 }
@@ -793,7 +804,7 @@ function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInte
 function resetTimer(){ stopTimer(); timerLeft = 90; updateClock(); const b = document.getElementById('timerToggle'); if(b) b.textContent = 'START'; }
 
 function resetProgressHistory(){
-  if(confirm('Are you sure you want to reset your LVL, EXP, and workout history? (Your custom workout plans will remain untouched).')){
+  if(confirm('Are you sure you want to reset all LVL, EXP points, and workout history? (Your workout plans will remain intact).')){
     db.logs = [];
     if(db.sessions) db.sessions = {};
     persist();
@@ -821,10 +832,10 @@ function backupView(){
     tag('button', 'class="secondary back" onclick="home()"', '← Back') + tag('h1', '', 'Settings') + accBox +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'YOUR WORKOUT PLANS') + plansListHtml +
       tag('button', 'class="add-set-btn" style="margin-top:8px" onclick="openPlanEditor(null)"', '+ Add new workout plan')) +
-    tag('div', 'class="card"', tag('b', '', 'Backup (file)') + tag('button', 'class="primary" onclick="exportData()"', 'DOWNLOAD BACKUP') + fileIn + tag('button', 'class="primary" onclick="importData()"', 'RESTORE DATA')) +
+    tag('div', 'class="card"', tag('b', '', 'Backup (file)') + tag('button', 'class="primary" onclick="exportData()"', 'EXPORT BACKUP') + fileIn + tag('button', 'class="primary" onclick="importData()"', 'IMPORT DATA')) +
     tag('div', 'class="card"',
-      tag('div', 'class="eyebrow" style="color:var(--red)"', 'RESET ZONE') +
-      tag('p', 'class="muted" style="margin-top:0;font-size:13px"', 'Deletes logged test sessions and resets your character back to LVL 1 (0 EXP). Your workout plans will be kept.') +
+      tag('div', 'class="eyebrow" style="color:var(--red)"', 'DANGER ZONE') +
+      tag('p', 'class="muted" style="margin-top:0;font-size:13px"', 'Deletes logged test sessions and resets your character to LVL 1 (0 EXP). Your custom workout plans will be kept.') +
       tag('button', 'class="secondary danger" style="width:100%" onclick="resetProgressHistory()"', '🗑 RESET LVL & HISTORY')
     );
 }
