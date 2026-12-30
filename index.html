@@ -7,6 +7,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Gym Tracker</title>
 <script>document.write('<scr'+'ipt src="' + ['https://', 'cdn.jsdelivr.net', '/npm/@supabase/supabase-js@2'].join('') + '"><\/scr'+'ipt>');</script>
+<script src="exercises-pl.js"></script>
+<script src="picker.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#2b3441;--txt:#f3f5f7;--muted:#9ba7b5;--green:#a3e635;--green2:#253619;--red:#ff7777;--blue:#38bdf8;--amber:#f59e0b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -440,8 +442,15 @@ function start(code){
 function addSet(exIdx){ const l = draft[exIdx][draft[exIdx].length - 1]; draft[exIdx].push({weight: l ? l.weight : '', reps: l ? l.reps : ''}); renderWorkout(); }
 function removeSet(exIdx, setIdx){ if(draft[exIdx].length <= 1) return; draft[exIdx].splice(setIdx, 1); renderWorkout(); }
 function editExerciseInline(idx){
-  const next = prompt('Wpisz nową nazwę ćwiczenia:', db.plans[current][idx]);
-  if(next && next.trim()){ db.plans[current][idx] = next.trim(); draftModes[idx] = detectExerciseMode(next.trim()); persist(); renderWorkout(); }
+  openExercisePicker({
+    currentName: db.plans[current][idx],
+    onSelect: function(next){
+      db.plans[current][idx] = next;
+      draftModes[idx] = detectExerciseMode(next);
+      persist();
+      renderWorkout();
+    }
+  });
 }
 function formatPrev(item, modeOverride){
   if(!item) return '';
@@ -573,7 +582,16 @@ function resetTimer(){ stopTimer(); timerLeft = 90; updateClock(); const b = doc
 function setPlanTab(code){ editPlanTab = code; backupView(); }
 function updatePlanItem(idx, val){ db.plans[editPlanTab][idx] = val; persist(); }
 function removePlanItem(idx){ if(db.plans[editPlanTab].length > 1 && confirm('Usunąć?')){ db.plans[editPlanTab].splice(idx, 1); persist(); backupView(); } }
-function addPlanItem(){ db.plans[editPlanTab].push('Nowe ćwiczenie'); persist(); backupView(); }
+function addPlanItem(){
+  openExercisePicker({
+    currentName: '',
+    onSelect: function(next){
+      db.plans[editPlanTab].push(next);
+      persist();
+      backupView();
+    }
+  });
+}
 function resetDefaultPlans(){ if(confirm('Przywrócić domyślne plany?')){ db.plans = cloneDefaultPlans(); persist(); backupView(); } }
 
 function backupView(){
