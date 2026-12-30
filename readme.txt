@@ -39,4 +39,4 @@ Lekka, szybka aplikacja webowa (Progressive Web App) do planowania i śledzenia 
 ---
 
 ## 📄 Licencja i prawa autorskie
-© 2026 **Krzysztof March**. Wszelkie prawa zastrzeżone.
+© 2026 **Krzysztof Marchewczynski**. Wszelkie prawa zastrzeżone.
