@@ -73,6 +73,7 @@ h1{font-size:29px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:0 0 14
   <div class="top-actions">
     <span class="sync-pill" id="syncStatus">Offline</span>
     <a class="iconbtn" href="index.html">EN ⇄ PL</a>
+    <button class="iconbtn" onclick="forceRefresh()" aria-label="Refresh">↻</button>
     <button class="iconbtn" id="settingsBtn">⚙</button>
   </div>
 </header>
@@ -601,6 +602,20 @@ function importData(){ const f = document.getElementById('importFile').files[0];
 
 document.getElementById('settingsBtn').onclick = backupView;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(function(){});
+
+async function forceRefresh(){
+  setSyncBadge('↻ ...', false);
+  if(sb && currentUser) await pullCloud();
+  if('caches' in window){
+    const keys = await caches.keys();
+    await Promise.all(keys.map(function(k){ return caches.delete(k); }));
+  }
+  if('serviceWorker' in navigator){
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(function(r){ return r.update(); }));
+  }
+  location.reload();
+}
 
 async function initApp(){
   if(offlineSkip){ setSyncBadge('Local', false); return home(); }
