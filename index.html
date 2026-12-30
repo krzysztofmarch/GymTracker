@@ -767,6 +767,16 @@ function toggleTimer(){ const b = document.getElementById('timerToggle'); if(tim
 function stopTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval = null; } }
 function resetTimer(){ stopTimer(); timerLeft = 90; updateClock(); const b = document.getElementById('timerToggle'); if(b) b.textContent = 'START'; }
 
+function resetProgressHistory(){
+  if(confirm('Czy na pewno chcesz wyzerować cały LVL, punkty EXP oraz historię treningów? (Twoje plany treningowe pozostaną nienaruszone).')){
+    db.logs = [];
+    if(db.sessions) db.sessions = {};
+    persist();
+    alert('LVL i historia treningów zostały wyzerowane do LVL 1!');
+    home();
+  }
+}
+  
 function backupView(){
   currentPlanId = null; stopTimer();
   const plansListHtml = db.customPlans.length ? db.customPlans.map(function(p){
@@ -782,11 +792,16 @@ function backupView(){
     ? tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'KONTO W CHMURZE') + tag('p', 'class="muted" style="margin-top:0"', 'Zalogowano: ' + esc(currentUser.email)) + tag('button', 'class="secondary danger" style="width:100%" onclick="doLogout()"', 'WYLOGUJ SIĘ'))
     : tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'KONTO W CHMURZE') + tag('button', 'class="primary" onclick="authView()"', 'ZALOGUJ / UTWÓRZ KONTO'));
 
-  document.getElementById('view').innerHTML =
+    document.getElementById('view').innerHTML =
     tag('button', 'class="secondary back" onclick="home()"', '← Wróć') + tag('h1', '', 'Ustawienia') + accBox +
     tag('div', 'class="card"', tag('div', 'class="eyebrow"', 'TWOJE PLANY TRENINGOWE') + plansListHtml +
       tag('button', 'class="add-set-btn" style="margin-top:8px" onclick="openPlanEditor(null)"', '+ Dodaj nowy plan treningowy')) +
-    tag('div', 'class="card"', tag('b', '', 'Kopia zapasowa (plik)') + tag('button', 'class="primary" onclick="exportData()"', 'POBIERZ KOPIĘ') + fileIn + tag('button', 'class="primary" onclick="importData()"', 'PRZYWRÓĆ DANE'));
+    tag('div', 'class="card"', tag('b', '', 'Kopia zapasowa (plik)') + tag('button', 'class="primary" onclick="exportData()"', 'POBIERZ KOPIĘ') + fileIn + tag('button', 'class="primary" onclick="importData()"', 'PRZYWRÓĆ DANE')) +
+    tag('div', 'class="card"',
+      tag('div', 'class="eyebrow" style="color:var(--red)"', 'STREFA RESETU') +
+      tag('p', 'class="muted" style="margin-top:0;font-size:13px"', 'Usuwa zapisane sesje testowe i zeruje postać do LVL 1 (0 EXP). Twoje ułożone plany treningowe zostaną zachowane.') +
+      tag('button', 'class="secondary danger" style="width:100%" onclick="resetProgressHistory()"', '🗑 RESETUJ LVL I HISTORIĘ')
+    );
 }
 
 function exportData(){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], {type: 'application/json'})); a.download = 'gym-tracker-kopia.json'; a.click(); }
